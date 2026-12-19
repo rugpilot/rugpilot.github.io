@@ -1,0 +1,1587 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rug Pilot, Solana Token Launchpad</title>
+  <meta name="description" content="Rug Pilot is a clean, fast platform for launching and managing Solana tokens.">
+  <meta property="og:title" content="Rug Pilot, Solana Token Launchpad">
+  <meta property="og:description" content="Launch and manage Solana tokens from one workspace. Lifetime access for 0.5 SOL.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Rug Pilot, Solana Token Launchpad">
+  <meta name="twitter:description" content="Launch and manage Solana tokens from one workspace. Lifetime access for 0.5 SOL.">
+  <meta name="theme-color" content="#06080a">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <style>
+
+
+:root {
+  
+  --bg: #06080a;
+  --bg-elev: #0a0e11;
+  --panel: #0c1114;
+  --line: rgba(224, 236, 241, 0.07);
+  --line-strong: rgba(224, 236, 241, 0.13);
+  --text: #e6ecee;
+  --muted: #97a4aa;
+  --faint: #7c8990;
+
+  
+  --accent: #8ce7b8;
+  --accent-ink: #05130d;
+  --accent-hover: #a6f0ca;
+  --accent-soft: rgba(155, 232, 192, 0.12);
+  --accent-edge: rgba(155, 232, 192, 0.42);
+  --accent-ring: rgba(155, 232, 192, 0.26);
+
+  --red: #ff9b9b;
+  --red-edge: rgba(255, 155, 155, 0.5);
+  --red-ring: rgba(255, 155, 155, 0.26);
+
+  --edge-hover: rgba(224, 236, 241, 0.18);
+  --edge-hard: rgba(224, 236, 241, 0.26);
+  --wash: rgba(224, 236, 241, 0.035);
+  --scroll: rgba(224, 236, 241, 0.14);
+  --scroll-hover: rgba(224, 236, 241, 0.24);
+  --topbar-bg: #06080a;
+  --field-bg: #080c0e;
+  --field-bg-focus: #0a1013;
+  --code: #c2ced3;
+
+  --radius: 16px;
+  --radius-sm: 10px;
+  --mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --sans: "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --shell: 1120px;
+  --pad: 24px;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 64px;
+  overflow-x: clip;
+  scrollbar-color: var(--scroll) var(--bg);
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb {
+  border: 3px solid var(--bg);
+  border-radius: 99px;
+  background: var(--scroll);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+
+body {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-x: clip;
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: var(--accent); color: var(--accent-ink); }
+
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+svg { display: block; stroke-width: 1.5; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.shell {
+  width: 100%;
+  max-width: var(--shell);
+  margin: 0 auto;
+  padding: 0 var(--pad);
+}
+
+main { flex: 1 0 auto; }
+
+
+
+.topbar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  border-bottom: 1px solid var(--line);
+  background: var(--topbar-bg);
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: 64px;
+  padding-top: 13px;
+  max-width: none;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 0;
+  margin: -10px 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  color: var(--text);
+  transition: color 0.2s ease;
+}
+
+.brand-mark { width: 24px; height: 24px; flex: none; }
+
+.brand:hover { color: var(--accent); }
+.brand span { color: inherit; }
+.brand em { font-style: normal; color: inherit; }
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.nav-link {
+  position: relative;
+  padding: 8px 11px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  right: 11px;
+  bottom: 3px;
+  left: 11px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.55;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s var(--ease);
+}
+
+.nav-link:hover { color: var(--text); }
+.nav-link:hover::after { transform: scaleX(1); }
+
+.nav .btn { margin-left: 10px; }
+.nav .btn::after { display: none; }
+
+
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.12s;
+}
+
+.btn svg { transition: transform 0.35s var(--ease); }
+.btn:hover svg { transform: translateX(3px); }
+.btn:active { transform: translateY(1px); }
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-primary:hover { background: var(--accent-hover); }
+
+.btn-ghost {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--text);
+}
+
+.btn-ghost:hover {
+  border-color: var(--edge-hard);
+  background: var(--wash);
+}
+
+.btn-sm { min-height: 36px; padding: 0 15px; font-size: 13px; border-radius: 9px; }
+.btn-sm:hover svg { transform: none; }
+.btn-block { width: 100%; }
+.btn[disabled] { opacity: 0.6; cursor: progress; pointer-events: none; }
+
+
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 64px 0 clamp(16px, 4.5svh, 88px);
+}
+
+.hero-inner {
+  display: grid;
+  grid-template-columns: min(460px, 50svh) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: clamp(40px, 7svh, 112px) var(--pad) 0;
+}
+
+.hero-media {
+  position: relative;
+  top: clamp(8px, 1.8svh, 20px);
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  margin-right: calc(var(--pad) * -1);
+}
+
+.hero-phone {
+  height: clamp(300px, 64svh, 600px);
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.hero-lockup {
+  width: 100%;
+}
+
+.hero-title {
+  position: relative;
+  width: min(460px, 50svh);
+  max-width: 100%;
+}
+
+.hero h1 {
+  width: 100%;
+  margin: 0;
+}
+
+.hero-wordmark {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 100.285 / 65.376;
+}
+
+.hero-mark-wrap {
+  position: absolute;
+  top: 0;
+  left: 73%;
+  width: 17.5%;
+}
+
+.hero-mark {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.lede {
+  max-width: 46ch;
+  margin: clamp(16px, 2.6svh, 28px) 0 0;
+  color: var(--muted);
+  font-size: clamp(1.05rem, min(1.55vw, 2.5svh), 1.5rem);
+  line-height: 1.55;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: clamp(18px, 3.2svh, 38px);
+}
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.trust {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: none;
+  margin: clamp(14px, 2.2svh, 24px) 0 0;
+  color: var(--faint);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.trust svg { width: 13px; height: 13px; flex: none; }
+
+
+
+.section {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 84px 0;
+  border-top: 1px solid var(--line);
+}
+
+.section > * { width: 100%; flex: 0 0 auto; }
+
+.section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  column-gap: 56px;
+  align-items: end;
+  max-width: var(--shell);
+  margin: 0 auto 56px;
+  padding: 0 var(--pad);
+}
+
+.section-head h2 {
+  grid-column: 1;
+  font-size: clamp(1.9rem, 3.1vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+
+.section-head h2 span { color: inherit; }
+
+.section-head p {
+  grid-column: 2;
+  max-width: 38ch;
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: var(--shell);
+  margin: 0 auto;
+  padding: 0 var(--pad);
+}
+
+.feature {
+  min-width: 0;
+  padding: 38px 34px 44px 0;
+  border-top: 1px solid var(--line);
+}
+
+.feature:nth-child(3n + 2),
+.feature:nth-child(3n + 3) {
+  border-left: 1px solid var(--line);
+  padding-right: 0;
+  padding-left: 34px;
+}
+
+.feature .icon-box {
+  display: flex;
+  align-items: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 22px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--faint);
+  transition: color 0.35s var(--ease);
+}
+
+.feature .icon-box svg { width: 20px; height: 20px; }
+.feature:hover .icon-box { color: var(--accent); }
+
+.feature h3 {
+  font-size: 16.5px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+
+.feature p {
+  max-width: 32ch;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.62;
+}
+
+
+
+.how-num {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  margin-bottom: 22px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.audience {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: var(--shell);
+  margin: 52px auto 0;
+  padding: 0 var(--pad);
+}
+
+.audience-item {
+  min-width: 0;
+  padding: 26px 34px 0 0;
+  border-top: 1px solid var(--line-strong);
+}
+
+.audience-item + .audience-item {
+  padding-right: 0;
+  padding-left: 34px;
+  border-left: 1px solid var(--line);
+}
+
+.audience-item h3 {
+  font-size: 16.5px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+
+.audience-item p {
+  max-width: 52ch;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+
+
+.demo-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: center;
+  max-width: var(--shell);
+  margin: 0 auto;
+  padding: 0 var(--pad);
+}
+
+.demo-media {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.demo-phone {
+  height: clamp(380px, 62svh, 650px);
+  aspect-ratio: 9 / 16;
+  flex: none;
+  background: transparent;
+}
+
+.demo-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.demo-aside { min-width: 0; }
+
+.demo-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line-strong);
+}
+
+.demo-steps li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  column-gap: 14px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.demo-num {
+  padding-top: 3px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-steps h3 {
+  font-size: 16.5px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+
+.demo-steps p {
+  max-width: 44ch;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.62;
+}
+
+.demo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.demo-note {
+  margin-top: 14px;
+  color: var(--faint);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+
+
+.integrations {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  max-width: var(--shell);
+  margin: 0 auto;
+  padding: 0 var(--pad);
+}
+
+.integration-card {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  column-gap: 22px;
+  align-items: start;
+  padding: 56px 44px 60px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.integration-card + .integration-card {
+  border-left: 1px solid var(--line);
+  padding-right: 0;
+  padding-left: 44px;
+}
+
+.brand-tile {
+  display: grid;
+  grid-row: 1 / span 3;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg-elev);
+  transition: border-color 0.3s;
+}
+
+.integration-card:hover .brand-tile { border-color: var(--line-strong); }
+
+.brand-tile img {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  object-fit: contain;
+}
+
+.integration-card h3 {
+  grid-column: 2;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.integration-card p {
+  grid-column: 2;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  max-width: 34ch;
+}
+
+.badge-pill {
+  display: inline-flex;
+  grid-column: 2;
+  justify-self: start;
+  align-items: center;
+  gap: 7px;
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.badge-pill::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.7;
+}
+
+
+
+.price-wrap {
+  max-width: var(--shell);
+  margin: 0 auto;
+  padding: 0 var(--pad);
+}
+
+.price-card {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr) minmax(0, 268px);
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+}
+
+.price-main {
+  position: relative;
+  padding: 36px 36px 40px;
+  border-right: 1px solid var(--line);
+}
+
+.plan-badge {
+  position: absolute;
+  top: 30px;
+  right: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.price-card h3,
+.plan-name {
+  margin: 0;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.price strong {
+  font-size: 64px;
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.price span { color: var(--muted); font-size: 15px; font-weight: 500; }
+.price-sub { margin-top: 12px; color: var(--muted); font-size: 13px; }
+
+.checks {
+  display: grid;
+  gap: 11px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.price-card .checks {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+  align-content: center;
+  padding: 36px 40px;
+}
+
+.checks li {
+  position: relative;
+  padding-left: 24px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.checks li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 5px;
+  width: 8px;
+  height: 4px;
+  border-left: 1.5px solid var(--accent);
+  border-bottom: 1.5px solid var(--accent);
+  transform: rotate(-45deg);
+}
+
+.price-buy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 36px;
+  border-left: 1px solid var(--line);
+}
+
+.price-note {
+  margin-top: 14px;
+  color: var(--faint);
+  font-size: 12.5px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+
+
+.faq {
+  display: grid;
+  max-width: var(--shell);
+  margin: 0 auto;
+  padding: 0 var(--pad);
+}
+
+.faq-item {
+  max-width: 840px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+
+.faq-item:last-child { border-bottom: 1px solid var(--line); }
+
+.faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 17px 0;
+  cursor: pointer;
+  list-style: none;
+  font-size: 16.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: color 0.2s;
+}
+
+.faq-item summary::-webkit-details-marker { display: none; }
+
+.faq-item summary svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: var(--faint);
+  transition: transform 0.35s var(--ease), color 0.25s;
+}
+
+.faq-item summary:hover { color: var(--text); }
+.faq-item summary:hover svg { color: var(--text); }
+
+.faq-item[open] summary svg {
+  transform: rotate(45deg);
+  color: var(--accent);
+}
+
+.faq-item p {
+  max-width: 68ch;
+  padding: 0 40px 24px 0;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+
+
+
+.footer { border-top: 1px solid var(--line); }
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px var(--pad);
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.footer-brand {
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+}
+
+.footer-links { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+.footer-links a { transition: color 0.2s; }
+.footer-links a:hover { color: var(--text); }
+
+
+
+body.page-start main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.page {
+  width: 100%;
+  max-width: var(--shell);
+  margin: 0 auto;
+  padding: 96px var(--pad) 72px;
+}
+
+.page-head {
+  margin: 0 0 40px;
+  padding: 0 0 32px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.page-head h1 {
+  font-size: clamp(2.1rem, 4vw, 2.9rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.page-head h1 span { color: inherit; }
+
+.page-head p {
+  grid-column: 1;
+  grid-row: 2;
+  max-width: 54ch;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 15.5px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+}
+
+.panel-title { display: flex; align-items: center; gap: 11px; }
+.panel-title svg { width: 18px; height: 18px; color: var(--muted); flex: none; }
+.panel-title h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.015em; }
+
+.panel-copy { margin-top: 10px; color: var(--muted); font-size: 14px; max-width: 42ch; }
+
+.field { margin-top: 26px; }
+
+.field label {
+  display: block;
+  margin-bottom: 9px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.field input {
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--field-bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: uppercase;
+  caret-color: var(--accent);
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.field input::placeholder {
+  color: var(--faint);
+  letter-spacing: 0.05em;
+  text-transform: none;
+}
+
+.field input:hover { border-color: var(--edge-hover); }
+.field input:focus { background: var(--field-bg-focus); }
+.field input:focus-visible { border-color: var(--accent-edge); outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+.field input[aria-invalid="true"] { border-color: var(--red-edge); }
+.field input[aria-invalid="true"]:focus-visible { outline-color: var(--red-ring); }
+
+.hint { margin-top: 9px; color: var(--faint); font-size: 12px; }
+.hint code { color: var(--code); font-family: var(--mono); letter-spacing: 0.04em; }
+
+.status {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 14px;
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.status svg { width: 14px; height: 14px; margin-top: 2px; flex: none; }
+.status[hidden] { display: none; }
+
+.panel .btn { margin-top: 24px; }
+
+.panel-foot {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--faint);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.panel-foot svg { width: 14px; height: 14px; margin-top: 1px; flex: none; }
+
+
+
+.plan-panel {
+  position: relative;
+  border-color: var(--line-strong);
+  background: var(--panel);
+  color: var(--text);
+}
+
+.plan-panel .plan-badge { top: 34px; right: 32px; }
+.plan-name { padding-right: 92px; line-height: 1.5; }
+.plan-panel .price { margin-top: 20px; }
+.plan-panel .price strong { font-size: 56px; font-variant-numeric: tabular-nums; }
+.plan-panel .checks { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; margin: 26px 0 4px; }
+.plan-panel .btn { margin-top: 26px; }
+
+
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+.hero h1 { animation: rise 0.8s var(--ease) both; }
+.hero-copy { animation: rise 0.8s 0.08s var(--ease) both; }
+.hero-media { animation: rise 0.8s 0.16s var(--ease) both; }
+
+.panel { animation: rise 0.6s var(--ease) both; }
+.grid-2 > .panel:nth-child(2) { animation-delay: 0.07s; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+
+
+@media (max-width: 1000px) {
+  .trust { font-size: 11.4px; }
+  .price-card { grid-template-columns: minmax(0, 1fr) minmax(0, 240px); }
+  .price-main { border-right: 1px solid var(--line); }
+  .price-card .checks {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+    padding: 30px 36px 34px;
+  }
+  .price-buy { grid-column: 2; grid-row: 1; }
+}
+
+@media (max-width: 900px) {
+  .hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: clamp(40px, 7svh, 88px);
+  }
+
+  .hero-media { display: none; }
+
+  .trust { max-width: none; }
+
+  .grid-2 {
+    grid-template-columns: 1fr;
+    gap: 44px;
+  }
+
+  .section { padding: 72px 0; }
+
+  .section-head {
+    grid-template-columns: 1fr;
+    column-gap: 0;
+    margin-bottom: 36px;
+  }
+
+  .section-head h2 { grid-column: 1; }
+  .section-head p { grid-column: 1; margin-top: 14px; max-width: 46ch; }
+
+  .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .feature {
+    padding: 30px 28px 34px 0;
+    border-left: 0;
+  }
+
+  .feature:nth-child(2n) {
+    border-left: 1px solid var(--line);
+    padding-right: 0;
+    padding-left: 28px;
+  }
+
+  .feature:nth-child(2n + 1) { padding-right: 28px; padding-left: 0; }
+
+  .how-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .how-steps .feature,
+  .how-steps .feature:nth-child(2n) {
+    padding: 26px 18px 30px;
+    border-left: 1px solid var(--line);
+  }
+  .how-steps .feature:first-child { padding-left: 0; border-left: 0; }
+  .how-steps .feature:last-child { padding-right: 0; }
+
+  .demo-layout { gap: 36px; }
+  .demo-steps li { padding: 16px 0; }
+  .demo-steps h3 { font-size: 15.5px; }
+  .demo-steps p { font-size: 13.5px; }
+
+  .integrations { grid-template-columns: minmax(0, 1fr); }
+
+  .integration-card { padding: 32px 0 36px; border-bottom: 0; }
+
+  .integration-card + .integration-card {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .integration-card:last-child { border-bottom: 1px solid var(--line); }
+
+  .price-card { grid-template-columns: 1fr; }
+  .price-main { padding: 30px 28px 34px; border-right: 0; }
+  .price-card .checks {
+    grid-column: 1;
+    grid-row: auto;
+    padding: 28px;
+  }
+  .price-buy {
+    grid-column: 1;
+    grid-row: auto;
+    padding: 0 28px 30px;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .price-buy .btn { margin-top: 28px; }
+
+  .page { padding: 116px var(--pad) 72px; }
+  .page-head { margin-bottom: 28px; padding-bottom: 24px; }
+}
+
+@media (max-width: 640px) {
+  :root { --pad: 20px; }
+
+  .topbar-inner { height: 58px; padding-top: 11px; }
+  html { scroll-padding-top: 58px; }
+  .nav-link:not(.btn) { display: none; }
+  .page-start .nav-link { display: inline-flex; }
+  .nav .btn { margin-left: 0; }
+  .brand { font-size: 12.5px; }
+
+  .hero { padding: 58px 0 clamp(16px, 4svh, 48px); }
+  .hero-inner { padding-top: clamp(28px, 5.5svh, 64px); }
+  .lede { margin-top: clamp(14px, 2.4svh, 22px); font-size: clamp(1rem, 4.6vw, 1.125rem); }
+  .hero-actions { margin-top: clamp(14px, 3svh, 28px); }
+  .cta-row { width: 100%; }
+
+  .cta-row .btn { width: 100%; }
+
+  .plan-panel .checks { grid-template-columns: 1fr; column-gap: 0; }
+  .trust { max-width: 46ch; font-size: 11.5px; white-space: normal; }
+
+  .section { padding: 56px 0; }
+  .section-head h2 { font-size: 1.75rem; }
+
+  .features { grid-template-columns: 1fr; }
+  .features .feature {
+    padding: 26px 0 30px;
+    border-left: 0;
+  }
+  .feature .icon-box { margin-bottom: 16px; }
+  .feature p { max-width: none; }
+  .how-num { height: auto; margin-bottom: 14px; }
+
+  .how-steps { grid-template-columns: 1fr; }
+  .how-steps .feature,
+  .how-steps .feature:nth-child(2n),
+  .how-steps .feature:first-child,
+  .how-steps .feature:last-child {
+    padding: 26px 0 30px;
+    border-left: 0;
+  }
+
+  .audience { grid-template-columns: 1fr; margin-top: 38px; }
+  .audience-item { padding: 22px 0 0; }
+  .audience-item + .audience-item {
+    margin-top: 22px;
+    padding-left: 0;
+    border-left: 0;
+  }
+  .audience-item p { max-width: none; }
+
+  .demo-layout { grid-template-columns: 1fr; gap: 32px; }
+  .demo-phone {
+    width: min(100%, 264px);
+    height: auto;
+    margin: 0 auto;
+    border-radius: 18px;
+  }
+  .demo-aside { max-width: 520px; margin: 0 auto; }
+  .demo-controls .btn { flex: 1 1 auto; }
+  .demo-note { text-align: center; }
+
+  .integration-card { grid-template-columns: 52px minmax(0, 1fr); column-gap: 16px; }
+  .brand-tile { width: 52px; height: 52px; border-radius: 12px; }
+  .brand-tile img { width: 34px; height: 34px; border-radius: 5px; }
+  .integration-card h3 { font-size: 18px; }
+
+  .price-card h3 { font-size: 12px; }
+  .price strong { font-size: 48px; }
+  .price-card .checks,
+  .price-main { padding: 24px; }
+  .price-card .checks { grid-template-columns: 1fr; gap: 10px; }
+  .price-buy { padding: 0 24px 24px; }
+  .plan-badge { top: 26px; right: 24px; }
+
+  .faq-item summary { padding: 18px 0; font-size: 15.5px; }
+  .faq-item p { padding-right: 0; }
+
+  .page { padding: 104px var(--pad) 56px; }
+  .page-head { margin-bottom: 28px; padding-bottom: 24px; }
+  .page-head h1 { font-size: 2rem; }
+  .panel { padding: 24px; }
+  .panel .btn { margin-top: 20px; }
+  .plan-panel .plan-badge { top: 26px; right: 24px; }
+  .plan-panel .price strong { font-size: 48px; }
+
+  .footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    text-align: left;
+  }
+}
+
+@media (max-width: 640px) and (max-height: 700px) {
+  .cta-row .btn { width: auto; padding: 0 16px; }
+}
+
+@media (max-height: 600px) {
+  .hero-wordmark { width: min(100%, 42svh); }
+}
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="index.html" aria-label="Rug Pilot home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><mask id="nav-badge-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><path d="M21.687757909215954 34.98143053645117V29.626547455295736H33.40302613480055Q35.19188445667125 29.626547455295736 36.273383768913334 28.35213204951857Q37.35488308115543 27.077716643741404 37.3665749656121 24.98486932599725Q37.3665749656121 22.892022008253097 36.285075653370015 21.61760660247593Q35.20357634112792 20.34319119669876 33.40302613480055 20.34319119669876H21.687757909215954V14.988308115543326H33.56671251719394Q36.466299862448416 14.988308115543326 38.63514442916093 16.233493810178814Q40.80398899587345 17.478679504814306 42.00240715268225 19.723521320495188Q43.20082530949106 21.968363136176066 43.20082530949106 24.98486932599725Q43.20082530949106 27.98968363136176 41.990715268225586 30.240371389270976Q40.780605226960105 32.491059147180195 38.623452544704264 33.73624484181568Q36.466299862448416 34.98143053645117 33.56671251719394 34.98143053645117ZM19.372764786795045 49.011691884456674V14.988308115543326H24.961485557083904V49.011691884456674ZM37.91609353507565 49.011691884456674 29.895460797799174 33.92916093535076 35.694635488308116 32.853507565337004 44.62723521320495 49.011691884456674Z" fill="#000"/></mask><rect x="4" y="4" width="56" height="56" rx="14" fill="#8ce7b8" mask="url(#nav-badge-cut)"/></svg>
+        <span class="brand-name"><span>RUG</span> <em>PILOT</em></span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a class="nav-link" href="#features">Features</a>
+        <a class="nav-link" href="#integrations">Integrations</a>
+        <a class="nav-link" href="#pricing">Pricing</a>
+        <a class="nav-link" href="#faq">FAQ</a>
+        <a class="btn btn-ghost btn-sm" href="start.html">Get Started</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <div class="hero-lockup">
+          <div class="hero-title">
+          <h1><svg class="hero-wordmark" viewBox="1.040 -28.268 100.285 65.376" width="100.285" height="65.376" role="img" aria-label="RUG PILOT" focusable="false">
+<path fill="#e6ecee" d="M4.810178817056396 -10.729023383768913V-14.823933975240715H13.768913342503438Q15.136863823933975 -14.823933975240715 15.963892709766162 -15.798486932599726Q16.79092159559835 -16.773039889958735 16.799862448418157 -18.373452544704264Q16.799862448418157 -19.973865199449794 15.972833562585969 -20.948418156808803Q15.145804676753782 -21.92297111416781 13.768913342503438 -21.92297111416781H4.810178817056396V-26.017881705639613H13.894085281980743Q16.111416781292984 -26.017881705639613 17.76994497936726 -25.06568088033012Q19.42847317744154 -24.11348005502063 20.344910591471802 -22.396836313617605Q21.261348005502064 -20.68019257221458 21.261348005502064 -18.373452544704264Q21.261348005502064 -16.075653370013754 20.335969738651997 -14.354539202200826Q19.410591471801926 -12.633425034387896 17.761004126547455 -11.681224209078405Q16.111416781292984 -10.729023383768913 13.894085281980743 -10.729023383768913ZM3.0398899587345256 0.0V-26.017881705639613H7.313617606602476V0.0ZM17.220082530949107 0.0 11.08665749656121 -11.533700137551582 15.521320495185694 -12.356258596973865 22.35213204951857 0.0Z M36.76246987189668 0.26822558459422285Q32.33218106741104 0.26822558459422285 29.89825697111955 -2.262035763411279Q27.464332874828063 -4.792297111416781 27.464332874828063 -9.405777166437414V-26.0H31.73806052269601V-9.28060522696011Q31.73806052269601 -6.7414030261348 33.05175404076749 -5.346629986244841Q34.36544755883898 -3.951856946354883 36.76293822931944 -3.951856946354883Q39.17685006877579 -3.951856946354883 40.50009628610729 -5.346629986244841Q41.823342503438795 -6.7414030261348 41.823342503438795 -9.28060522696011V-26.0H46.09707015130674V-9.405777166437414Q46.09707015130674 -4.792297111416781 43.65403023442989 -2.262035763411279Q41.21099031755304 0.26822558459422285 36.76246987189668 0.26822558459422285Z M61.84888583218707 -14.269601100412654H70.86126547455297V-9.45942228335626Q70.86126547455297 -6.526822558459422 69.70359966041954 -4.336313617606603Q68.54593384628612 -2.145804676753783 66.46760466815681 -0.9387895460797799Q64.38927549002752 0.26822558459422285 61.58170800378267 0.26822558459422285Q58.75590955983494 0.26822558459422285 56.641118466299865 -0.8672627235213204Q54.52632737276479 -2.0027510316368637 53.35954607977992 -4.06808803301238Q52.19276478679505 -6.133425034387895 52.19276478679505 -8.887207702888583V-16.558459422283356Q52.19276478679505 -19.49105914718019 53.350693575308135 -21.672627235213206Q54.50862236382122 -23.854195323246216 56.58742365343526 -25.061210453920218Q58.6662249430493 -26.268225584594223 61.474430193931425 -26.268225584594223Q63.79028777095759 -26.268225584594223 65.69585561977047 -25.302613480055022Q67.60142346858333 -24.33700137551582 68.89611549983418 -22.602475928473176Q70.19080753108503 -20.867950481430537 70.64668500687759 -18.543328748280604H66.02426409903714Q65.57722145804676 -20.188445667125173 64.26851292659944 -21.0691196698762Q62.95980439515212 -21.949793672627234 61.47337001375516 -21.949793672627234Q59.26438331040807 -21.949793672627234 57.932494268684096 -20.468744002111258Q56.60060522696011 -18.98769433159528 56.60060522696011 -16.558459422283356V-8.887207702888583Q56.60060522696011 -6.692785353613036 57.966735172748606 -5.3714958404929005Q59.3328651185371 -4.050206327372765 61.57722145804677 -4.050206327372765Q63.789050894085285 -4.050206327372765 65.12123796423658 -5.458980585461483Q66.45342503438789 -6.867754843550202 66.45342503438789 -9.387895460797798V-10.165749656121045H61.84888583218707Z"/><path fill="#8ce7b8" d="M5.096286107290234 24.754718019257226V20.659807427785424H13.411279229711141Q14.966987620357633 20.659807427785424 15.919188445667125 19.598707015130678Q16.871389270976618 18.537606602475933 16.871389270976618 16.815240715268228Q16.871389270976618 15.053892709766167 15.92416457642204 13.994401650618986Q14.976939881867464 12.934910591471805 13.411279229711141 12.934910591471805H5.096286107290234V8.840000000000003H13.286107290233838Q15.698717042255332 8.840000000000003 17.492068287289975 9.832434662998628Q19.28541953232462 10.824869325997252 20.28232462173315 12.613039889958738Q21.279229711141678 14.401210453920225 21.279229711141678 16.815240715268228Q21.279229711141678 19.211389270976618 20.28071233679843 20.999559834938104Q19.282194962455183 22.78773039889959 17.48669583060861 23.771224209078408Q15.691196698762036 24.754718019257226 13.286107290233838 24.754718019257226ZM3.0398899587345256 34.84V8.840000000000003H7.313617606602476V34.84Z M30.933383768913345 8.840000000000003V34.84H26.57024759284732V8.840000000000003Z M37.74434662998625 34.84V8.840000000000003H42.0180742778542V34.84ZM39.74709766162311 34.84V30.7450894085282H54.80349381017882V34.84Z M68.42738651994497 35.10822558459422Q65.61971377965367 35.10822558459422 63.52307504502055 33.91909215955984Q61.42643631038743 32.729958734525454 60.26872709604653 30.566272352132053Q59.111017881705635 28.402585969738656 59.111017881705635 25.523631361760664V18.156368638239343Q59.111017881705635 15.259532324621738 60.26872709604653 13.104786795048147Q61.42643631038743 10.950041265474557 63.52307504502055 9.760907840440169Q65.61971377965367 8.57177441540578 68.42738651994497 8.57177441540578Q71.23505926023628 8.57177441540578 73.3316979948694 9.760907840440169Q75.42833672950252 10.950041265474557 76.58604594384342 13.104786795048147Q77.74375515818431 15.259532324621738 77.74375515818431 18.156368638239343V25.523631361760664Q77.74375515818431 28.402585969738656 76.58604594384342 30.566272352132053Q75.42833672950252 32.729958734525454 73.3316979948694 33.91909215955984Q71.23505926023628 35.10822558459422 68.42738651994497 35.10822558459422ZM68.42371847776249 30.861320495185698Q70.65365887207702 30.861320495185698 71.99478679504813 29.43105663099272Q73.33591471801925 28.000792766799748 73.33591471801925 25.64880330123797V18.031196698762038Q73.33591471801925 15.663315412487002 71.995008836095 14.240997458650655Q70.65410295417072 12.818679504814309 68.42738651994497 12.818679504814309Q66.21005502063274 12.818679504814309 64.86445667125172 14.240997458650655Q63.518858321870695 15.663315412487002 63.518858321870695 18.031196698762038V25.64880330123797Q63.518858321870695 28.000792766799748 64.86445667125172 29.43105663099272Q66.21005502063274 30.861320495185698 68.42371847776249 30.861320495185698Z M87.83601100412653 34.84V10.96792297111417H92.10973865199449V34.84ZM80.62074277854195 12.934910591471805V8.840000000000003H99.32500687757909V12.934910591471805Z"/>
+</svg></h1>
+          <div class="hero-mark-wrap" aria-hidden="true">
+          <svg class="hero-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><mask id="hero-badge-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><path d="M21.687757909215954 34.98143053645117V29.626547455295736H33.40302613480055Q35.19188445667125 29.626547455295736 36.273383768913334 28.35213204951857Q37.35488308115543 27.077716643741404 37.3665749656121 24.98486932599725Q37.3665749656121 22.892022008253097 36.285075653370015 21.61760660247593Q35.20357634112792 20.34319119669876 33.40302613480055 20.34319119669876H21.687757909215954V14.988308115543326H33.56671251719394Q36.466299862448416 14.988308115543326 38.63514442916093 16.233493810178814Q40.80398899587345 17.478679504814306 42.00240715268225 19.723521320495188Q43.20082530949106 21.968363136176066 43.20082530949106 24.98486932599725Q43.20082530949106 27.98968363136176 41.990715268225586 30.240371389270976Q40.780605226960105 32.491059147180195 38.623452544704264 33.73624484181568Q36.466299862448416 34.98143053645117 33.56671251719394 34.98143053645117ZM19.372764786795045 49.011691884456674V14.988308115543326H24.961485557083904V49.011691884456674ZM37.91609353507565 49.011691884456674 29.895460797799174 33.92916093535076 35.694635488308116 32.853507565337004 44.62723521320495 49.011691884456674Z" fill="#000"/></mask><rect x="4" y="4" width="56" height="56" rx="14" fill="#8ce7b8" mask="url(#hero-badge-cut)"/></svg>
+        </div>
+          </div>
+          </div>
+          <p class="lede">Launch and manage Solana tokens from one clean dashboard. Built for both developers and degens.</p>
+          <p class="trust">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+            Rug Pilot is a legitimate coin development platform, not associated with scams or "rug pulls."
+          </p>
+          <div class="hero-actions">
+            <div class="cta-row">
+              <a class="btn btn-primary" href="start.html">
+                Get Started
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </a>
+              <a class="btn btn-ghost" href="#pricing">View Pricing</a>
+            </div>
+          </div>
+        </div>
+        <div class="hero-media">
+          <div class="demo-phone hero-phone">
+            <video class="demo-video" autoplay muted loop playsinline preload="metadata" poster="mockup/rug-pilot-iphone-poster.jpg?v=3" width="720" height="1280" aria-label="Rug Pilot mobile walkthrough">
+              <source src="mockup/rug-pilot-iphone-demo-web.mp4?v=3" type="video/mp4">
+            </video>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how-it-works">
+      <div class="section-head">
+        <h2>Built for your first coin and your <span>two-hundredth.</span></h2>
+        <p>One short flow for every launch. Connect Phantom, set up the token, then bump, promote and sell all at once.</p>
+      </div>
+      <div class="features how-steps">
+        <article class="feature">
+          <span class="how-num" aria-hidden="true">01</span>
+          <h3>Connect Phantom</h3>
+          <p>Use the Phantom wallet you already trade with. No new wallet, no scripts and no developer setup.</p>
+        </article>
+        <article class="feature">
+          <span class="how-num" aria-hidden="true">02</span>
+          <h3>Set up and launch</h3>
+          <p>Deploy your token and buy supply across multiple sub-wallets with the built-in bundler.</p>
+        </article>
+        <article class="feature">
+          <span class="how-num" aria-hidden="true">03</span>
+          <h3>Manage the launch</h3>
+          <p>Bump visibility on Pump.fun and GMGN.AI, run ad bots, and sell across every wallet with one click.</p>
+        </article>
+      </div>
+      <div class="audience">
+        <article class="audience-item">
+          <h3>New to launching</h3>
+          <p>You have a coin idea and a Phantom wallet, not a dev team. Rug Pilot keeps deploy, bundle and boost in one clear flow, so your first launch does not start with a folder of scripts.</p>
+        </article>
+        <article class="audience-item">
+          <h3>Launching at volume</h3>
+          <p>You have launched dozens or hundreds of coins and want your time back. Multi-launches, bundling and one-click exits keep launch day moving without repeating every step by hand.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="demo">
+      <div class="section-head">
+        <h2>From Safari to <span>sell-all</span> in 35 seconds.</h2>
+      </div>
+      <div class="demo-layout">
+        <div class="demo-media">
+          <div class="demo-phone">
+            <video id="demo-video" class="demo-video" autoplay muted loop playsinline preload="metadata" poster="mockup/rug-pilot-iphone-poster.jpg?v=3" width="720" height="1280" aria-label="Rug Pilot mobile walkthrough">
+              <source src="mockup/rug-pilot-iphone-demo-web.mp4?v=3" type="video/mp4">
+            </video>
+          </div>
+        </div>
+        <div class="demo-aside">
+          <ol class="demo-steps">
+            <li>
+              <span class="demo-num" aria-hidden="true">01</span>
+              <div>
+                <h3>Open in Safari</h3>
+                <p>Visit rugpilot.pages.dev, connect Phantom and approve the lifetime license.</p>
+              </div>
+            </li>
+            <li>
+              <span class="demo-num" aria-hidden="true">02</span>
+              <div>
+                <h3>Launch a token</h3>
+                <p>Create a coin and buy supply across five bundled wallets from the same screen.</p>
+              </div>
+            </li>
+            <li>
+              <span class="demo-num" aria-hidden="true">03</span>
+              <div>
+                <h3>Bump visibility</h3>
+                <p>Send a bump transaction and watch the token climb the Pump.fun board.</p>
+              </div>
+            </li>
+            <li>
+              <span class="demo-num" aria-hidden="true">04</span>
+              <div>
+                <h3>Sell every wallet</h3>
+                <p>Close all five positions in one flow and review the payout in SOL.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="section-head">
+        <h2>Powerful <span>features</span></h2>
+        <p>Everything you need to create, launch and manage your coins, without the busywork.</p>
+      </div>
+      <div class="features">
+        <article class="feature">
+          <div class="icon-box" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>
+          </div>
+          <h3>Fast Deployment</h3>
+          <p>Create and deploy your coins in seconds with our streamlined platform that handles all the complexity for you.</p>
+        </article>
+        <article class="feature">
+          <div class="icon-box" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V3"/><path d="m6 11 6 6 6-6"/><path d="M19 21H5"/></svg>
+          </div>
+          <h3>Sell All Button</h3>
+          <p>One-click solution to instantly liquidate all tokens across multiple wallets.</p>
+        </article>
+        <article class="feature">
+          <div class="icon-box" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/></svg>
+          </div>
+          <h3>Bump It</h3>
+          <p>Boost your token to the top of Pump.fun and GMGN.AI with organic, tax-free transactions using advanced algorithm.</p>
+        </article>
+        <article class="feature">
+          <div class="icon-box" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <h3>Bundler</h3>
+          <p>Securely purchase token supply across multiple sub-wallets at launch without triggering flags on trading platforms.</p>
+        </article>
+        <article class="feature">
+          <div class="icon-box" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+          </div>
+          <h3>Ad Bots</h3>
+          <p>Automated social media engagement to increase your coin's visibility.</p>
+        </article>
+        <article class="feature">
+          <div class="icon-box" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+          </div>
+          <h3>User Friendly GUI</h3>
+          <p>Intuitive interface that makes managing your coins effortless.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="integrations">
+      <div class="section-head">
+        <h2><span>Seamless</span> Integration</h2>
+        <p>Your tokens are instantly listed on leading platforms</p>
+      </div>
+      <div class="integrations">
+        <article class="integration-card">
+          <div class="brand-tile"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgZmlsbD0iI2ZmZiIvPjxnIHRyYW5zZm9ybT0icm90YXRlKC00NSA2NCA2NCkiPjxyZWN0IHg9IjkiIHk9IjM5IiB3aWR0aD0iMTEwIiBoZWlnaHQ9IjUwIiByeD0iMjUiIGZpbGw9IiMwNzU0M2YiLz48cmVjdCB4PSIxNSIgeT0iNDUiIHdpZHRoPSI5OCIgaGVpZ2h0PSIzOCIgcng9IjE5IiBmaWxsPSIjZWRmNWYzIi8+PHBhdGggZD0iTTM0IDQ1aDMxdjM4SDM0Yy0xMSAwLTE5LTgtMTktMTlzOC0xOSAxOS0xOVoiIGZpbGw9IiM0NWM5OGIiLz48cGF0aCBkPSJNNjQgNDJoNXY0NGgtNVoiIGZpbGw9IiMwNzU0M2YiLz48cGF0aCBkPSJNMjIgNjdjMiA3IDcgMTAgMTQgMTEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M4ZmZlMCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjIgNTh2MyIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik04MiA1MGgxN2M3IDAgMTIgNCAxNCA5IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNyIvPjwvZz48L3N2Zz4=" width="64" height="64" alt="Pump.fun logo"></div>
+          <h3>Pump.fun</h3>
+          <p>The largest platform for trading memecoins</p>
+          <span class="badge-pill">Instant Listing</span>
+        </article>
+        <article class="integration-card">
+          <div class="brand-tile"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiBzaGFwZS1yZW5kZXJpbmc9ImNyaXNwRWRnZXMiPjxyZWN0IHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4IiBmaWxsPSIjMDUwNTA1Ii8+PHBhdGggZmlsbD0iIzRiOWUzNSIgZD0iTTMyIDI0aDE2djE2aDh2OEgzMlpNODAgMjRoMTZ2MjRoLTh2LThoLThaTTI0IDQ4aDE2di04aDQ4djhoMTZ2MTZoOHYyNEg4OHYxNkg0MFY4OEgxNlY2NGg4WiIvPjxwYXRoIGZpbGw9IiM2OGM3NDgiIGQ9Ik0zMiA0OGgxNnYtOGgzMnY4aDE2djE2aDh2MTZIODh2MTZINDBWODBIMjRWNjRoOFoiLz48cGF0aCBmaWxsPSIjODBkOTRmIiBkPSJNNDAgNDhoMTZ2MTZINDBaTTcyIDQ4aDE2djE2SDcyWk0zMiA2NGg2NHYxNkg4OHYxNkg0MFY4MEgzMloiLz48cGF0aCBmaWxsPSIjZjRmNWU5IiBkPSJNNDAgMjRoOHYyNGgtOFpNODAgMjRoOHYyNGgtOFoiLz48cGF0aCBmaWxsPSIjMTAyMTBkIiBkPSJNNDAgMzJoOHYxMmgtOFpNODAgMzJoOHYxMmgtOFoiLz48cGF0aCBmaWxsPSIjMzQ3YTJjIiBkPSJNMTYgNzJoMjR2MTZIMTZaTTg4IDgwaDI0djE2SDg4Wk0zMiA5NmgxNnYzMkgyNHYtMTZoOFpNODAgOTZoMTZ2MTZoOHYxNkg4MFoiLz48cGF0aCBmaWxsPSIjZDVjODRjIiBkPSJNNDggODhoMzJ2NDBINDhaIi8+PHBhdGggZmlsbD0iI2U3ZDk1YyIgZD0iTTQ4IDg4aDMydjI0SDQ4WiIvPjxwYXRoIGZpbGw9IiMyMzRkMjAiIGQ9Ik00OCA3MmgzMnY4SDQ4WiIvPjwvc3ZnPg==" width="64" height="64" alt="GMGN logo"></div>
+          <h3>GMGN.AI</h3>
+          <p>Real-time price tracking and analytics</p>
+          <span class="badge-pill">Automatic Sync</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="pricing">
+      <div class="section-head">
+        <h2>One plan. <span>Lifetime.</span></h2>
+        <p>Pay once and use Rug Pilot for as long as you launch, whether it is coin one or coin two hundred. No subscriptions, no hidden fees.</p>
+      </div>
+      <div class="price-wrap">
+        <div class="price-card">
+          <div class="price-main">
+            <span class="plan-badge">POPULAR</span>
+            <h3>Lifetime</h3>
+            <div class="price"><strong>0.5</strong><span>SOL</span></div>
+            <p class="price-sub">One-time payment · lifetime access</p>
+          </div>
+          <ul class="checks">
+            <li>Unlimited coins</li>
+            <li>Bundler bot</li>
+            <li>Coin mixer</li>
+            <li>Fast transactions</li>
+            <li>Multi-launches</li>
+            <li>Bump it bot</li>
+            <li>Lifetime access</li>
+          </ul>
+          <div class="price-buy">
+            <a class="btn btn-primary btn-block" href="start.html">Get Started</a>
+            <p class="price-note">One-time payment. License key sent to the email used at checkout.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="section-head">
+        <h2><span>Frequently</span> Asked Questions</h2>
+      </div>
+      <div class="faq">
+        <details class="faq-item">
+          <summary>What is Rug Pilot?
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          </summary>
+          <p>Rug Pilot is a comprehensive platform for creating and managing Solana coins with advanced features like instant liquidation, wallets management, and social media promotion tools. Our platform simplifies the process of deploying and managing tokens while providing essential tools for coin creators.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How can I get started with Rug Pilot?
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          </summary>
+          <p>Choose Lifetime Access, enter your email, connect Phantom, and start launching right away. If you need a hand, our team is available on Telegram to guide you through setup.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How do I receive my license key?
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          </summary>
+          <p>After payment, your license key is sent to the email you used at checkout. Enter it on the Get Started page to unlock the workspace.</p>
+        </details>
+        <details class="faq-item">
+          <summary>What operating systems does Rug Pilot support?
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          </summary>
+          <p>Rug Pilot is a web-based platform that works on any modern browser, regardless of your operating system. This includes Windows, macOS, Linux, iOS, and Android devices.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Do I need coding or launching experience?
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          </summary>
+          <p>No. Rug Pilot runs in your browser with a user-friendly interface. You can deploy, bundle, bump and manage a token from one workspace without writing code or maintaining scripts.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Which wallet and devices does Rug Pilot support?
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          </summary>
+          <p>Rug Pilot uses Phantom. On a desktop or laptop, use the Phantom browser extension. On a phone or tablet, open this site inside the Phantom app's built-in browser.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Is 0.5 SOL the only cost?
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          </summary>
+          <p>Yes for Rug Pilot. The lifetime license costs 0.5 SOL once, with no subscription or hidden platform fees. Solana network fees are separate and depend on network conditions.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Can I launch more than one coin?
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          </summary>
+          <p>Yes. Lifetime Access includes unlimited coins and multi-launches, plus the bundler, bump bot, ad bots and one-click Sell All. You do not buy a new license for each coin.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <span class="footer-brand">
+        RUG PILOT
+      </span>
+      <span>© 2026 Rug Pilot. All rights reserved.</span>
+      <span class="footer-links">
+        <a href="#how-it-works">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#integrations">Integrations</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const videos = document.querySelectorAll('video.demo-video');
+      if (!videos.length) return;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      const playAll = function () {
+        videos.forEach(function (video) { video.play().catch(function () {}); });
+      };
+
+      if (reduce.matches) {
+        videos.forEach(function (video) {
+          video.removeAttribute('autoplay');
+          video.pause();
+        });
+      } else {
+        if (document.readyState === 'complete') playAll();
+        else window.addEventListener('load', playAll, { once: true });
+      }
+    })();
+  </script>
+
+</body>
+</html>
