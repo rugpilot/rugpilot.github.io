@@ -65,7 +65,6 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 64px;
   overflow-x: clip;
   scrollbar-color: var(--scroll) var(--bg);
   scrollbar-width: thin;
@@ -121,81 +120,6 @@ main { flex: 1 0 auto; }
 
 
 
-.topbar {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 50;
-  border-bottom: 1px solid var(--line);
-  background: var(--topbar-bg);
-}
-
-.topbar-inner {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  height: 64px;
-  padding-top: 13px;
-  max-width: none;
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 10px 0;
-  margin: -10px 0;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.005em;
-  color: var(--text);
-  transition: color 0.2s ease;
-}
-
-.brand-mark { width: 24px; height: 24px; flex: none; }
-
-.brand:hover { color: var(--accent); }
-.brand span { color: inherit; }
-.brand em { font-style: normal; color: inherit; }
-
-.nav {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.nav-link {
-  position: relative;
-  padding: 8px 11px;
-  border-radius: 8px;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 500;
-  transition: color 0.2s;
-}
-
-.nav-link::after {
-  content: "";
-  position: absolute;
-  right: 11px;
-  bottom: 3px;
-  left: 11px;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.55;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.4s var(--ease);
-}
-
-.nav-link:hover { color: var(--text); }
-.nav-link:hover::after { transform: scaleX(1); }
-
-.nav .btn { margin-left: 10px; }
-.nav .btn::after { display: none; }
-
-
-
 .btn {
   display: inline-flex;
   align-items: center;
@@ -247,7 +171,7 @@ main { flex: 1 0 auto; }
   justify-content: flex-start;
   min-height: 100vh;
   min-height: 100svh;
-  padding: 64px 0 clamp(16px, 4.5svh, 88px);
+  padding: 0 0 clamp(16px, 4.5svh, 88px);
 }
 
 .hero-inner {
@@ -1023,8 +947,6 @@ body.page-start main {
 .plan-panel .checks { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; margin: 26px 0 4px; }
 .plan-panel .btn { margin-top: 26px; }
 
-
-
 @keyframes rise {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
@@ -1148,14 +1070,7 @@ body.page-start main {
 @media (max-width: 640px) {
   :root { --pad: 20px; }
 
-  .topbar-inner { height: 58px; padding-top: 11px; }
-  html { scroll-padding-top: 58px; }
-  .nav-link:not(.btn) { display: none; }
-  .page-start .nav-link { display: inline-flex; }
-  .nav .btn { margin-left: 0; }
-  .brand { font-size: 12.5px; }
-
-  .hero { padding: 58px 0 clamp(16px, 4svh, 48px); }
+  .hero { padding: 0 0 clamp(16px, 4svh, 48px); }
   .hero-inner { padding-top: clamp(28px, 5.5svh, 64px); }
   .lede { margin-top: clamp(14px, 2.4svh, 22px); font-size: clamp(1rem, 4.6vw, 1.125rem); }
   .hero-actions { margin-top: clamp(14px, 3svh, 28px); }
@@ -1249,22 +1164,6 @@ body.page-start main {
   </style>
 </head>
 <body>
-
-  <header class="topbar">
-    <div class="shell topbar-inner">
-      <a class="brand" href="index.html" aria-label="Rug Pilot home">
-        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><mask id="nav-badge-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><path d="M21.687757909215954 34.98143053645117V29.626547455295736H33.40302613480055Q35.19188445667125 29.626547455295736 36.273383768913334 28.35213204951857Q37.35488308115543 27.077716643741404 37.3665749656121 24.98486932599725Q37.3665749656121 22.892022008253097 36.285075653370015 21.61760660247593Q35.20357634112792 20.34319119669876 33.40302613480055 20.34319119669876H21.687757909215954V14.988308115543326H33.56671251719394Q36.466299862448416 14.988308115543326 38.63514442916093 16.233493810178814Q40.80398899587345 17.478679504814306 42.00240715268225 19.723521320495188Q43.20082530949106 21.968363136176066 43.20082530949106 24.98486932599725Q43.20082530949106 27.98968363136176 41.990715268225586 30.240371389270976Q40.780605226960105 32.491059147180195 38.623452544704264 33.73624484181568Q36.466299862448416 34.98143053645117 33.56671251719394 34.98143053645117ZM19.372764786795045 49.011691884456674V14.988308115543326H24.961485557083904V49.011691884456674ZM37.91609353507565 49.011691884456674 29.895460797799174 33.92916093535076 35.694635488308116 32.853507565337004 44.62723521320495 49.011691884456674Z" fill="#000"/></mask><rect x="4" y="4" width="56" height="56" rx="14" fill="#8ce7b8" mask="url(#nav-badge-cut)"/></svg>
-        <span class="brand-name"><span>RUG</span> <em>PILOT</em></span>
-      </a>
-      <nav class="nav" aria-label="Main">
-        <a class="nav-link" href="#features">Features</a>
-        <a class="nav-link" href="#integrations">Integrations</a>
-        <a class="nav-link" href="#pricing">Pricing</a>
-        <a class="nav-link" href="#faq">FAQ</a>
-        <a class="btn btn-ghost btn-sm" href="start.html">Get Started</a>
-      </nav>
-    </div>
-  </header>
 
   <main>
     <section class="hero">
@@ -1527,7 +1426,7 @@ body.page-start main {
           <summary>Which wallet and devices does Rug Pilot support?
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
           </summary>
-          <p>Rug Pilot uses Phantom. On a desktop or laptop, use the Phantom browser extension. On a phone or tablet, open this site inside the Phantom app's built-in browser.</p>
+          <p>Rug Pilot uses Phantom. On a desktop or laptop, use the Phantom browser extension. On a phone or tablet, keep Safari or your browser open and approve each request in Phantom.</p>
         </details>
         <details class="faq-item">
           <summary>Is 0.5 SOL the only cost?
@@ -1563,14 +1462,6 @@ body.page-start main {
 
   <script>
     (function () {
-      const mobile = /iphone|ipad|ipod|android/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-      if (mobile) {
-        const target = new URL("start.html", window.location.href).href;
-        const phantomUrl = "https://phantom.com/ul/browse/" + encodeURIComponent(target) + "?ref=" + encodeURIComponent(window.location.origin);
-        document.querySelectorAll('a[href="start.html"]').forEach(function (link) {
-          link.href = phantomUrl;
-        });
-      }
       const videos = document.querySelectorAll('video.demo-video');
       if (!videos.length) return;
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');

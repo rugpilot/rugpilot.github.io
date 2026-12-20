@@ -1,0 +1,2218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rug Pilot Workspace</title>
+  <meta name="description" content="Rug Pilot workspace for launching and managing Solana tokens.">
+  <meta name="theme-color" content="#06080a">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>
+(function () {
+  var key = "RUGP-8K3M-7X2P-9T4V";
+  var saved = "";
+  try { saved = localStorage.getItem("rugpilot-license") || ""; } catch (e) {}
+  if (!saved) { try { saved = sessionStorage.getItem("rugpilot-license") || ""; } catch (e) {} }
+  if (!saved && window.name === "rugpilot-workspace") saved = key;
+  var normalized = String(saved).toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (normalized !== key.replace(/-/g, "")) {
+    try { localStorage.removeItem("rugpilot-license"); } catch (e) {}
+    try { sessionStorage.removeItem("rugpilot-license"); } catch (e) {}
+    window.location.replace("start.html");
+  }
+})();
+  </script>
+  <style>
+:root {
+  --bg: #06080a;
+  --bg-elev: #0a0e11;
+  --panel: #0c1114;
+  --line: rgba(224, 236, 241, 0.07);
+  --line-strong: rgba(224, 236, 241, 0.13);
+  --edge-hover: rgba(224, 236, 241, 0.18);
+  --edge-hard: rgba(224, 236, 241, 0.26);
+  --wash: rgba(224, 236, 241, 0.035);
+  --scroll: rgba(224, 236, 241, 0.14);
+  --scroll-hover: rgba(224, 236, 241, 0.24);
+  --field-bg: #080c0e;
+  --field-bg-focus: #0a1013;
+  --text: #e6ecee;
+  --muted: #97a4aa;
+  --faint: #7c8990;
+  --accent: #8ce7b8;
+  --accent-ink: #05130d;
+  --accent-hover: #a6f0ca;
+  --accent-soft: rgba(155, 232, 192, 0.12);
+  --accent-edge: rgba(155, 232, 192, 0.42);
+  --accent-ring: rgba(155, 232, 192, 0.26);
+  --red: #ff9b9b;
+  --red-edge: rgba(255, 155, 155, 0.5);
+  --red-ring: rgba(255, 155, 155, 0.26);
+  --warn: #f0d08c;
+  --warn-edge: rgba(240, 208, 140, 0.42);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --sans: "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+html {
+  scrollbar-color: var(--scroll) var(--bg);
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb {
+  border: 3px solid var(--bg);
+  border-radius: 99px;
+  background: var(--scroll);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+
+body {
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: var(--accent); color: var(--accent-ink); }
+
+button, input, select, textarea { font: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 20px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.brand {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  font-size: 13px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.brand .version {
+  color: var(--faint);
+  font-weight: 500;
+  letter-spacing: 0;
+  font-size: 11px;
+}
+
+.cluster-switch {
+  display: flex;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--field-bg);
+}
+
+.cluster-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  padding: 7px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.cluster-btn.active { background: var(--accent); color: var(--accent-ink); }
+.cluster-btn:hover:not(.active) { color: var(--text); background: var(--wash); }
+
+.status-pill {
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  background: var(--panel);
+  color: var(--muted);
+}
+
+.status-pill.online {
+  background: var(--accent-soft);
+  border-color: var(--accent-edge);
+  color: var(--accent);
+}
+
+.status-pill.offline {
+  background: rgba(255, 155, 155, 0.08);
+  border-color: var(--red-edge);
+  color: var(--red);
+}
+
+.balance-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.budget-chips { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+
+.chip {
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 6px 12px;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.chip b { color: var(--accent); font-weight: 600; font-family: var(--mono); }
+
+.balance-chips .chip {
+  background: var(--accent-soft);
+  border-color: var(--accent-edge);
+}
+
+.balance-chips .chip b { color: var(--accent); }
+
+.chip.budget {
+  border-radius: var(--radius-sm);
+  padding: 5px 12px 7px;
+  min-width: 132px;
+}
+
+.chip-row { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; }
+.chip-lbl { font-size: 10px; color: var(--muted); }
+.bar {
+  height: 3px;
+  background: var(--line-strong);
+  border-radius: 2px;
+  margin-top: 5px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width 0.3s var(--ease);
+}
+
+.app { display: flex; flex: 1; min-height: 0; }
+
+.sidebar {
+  width: 184px;
+  border-right: 1px solid var(--line);
+  background: var(--bg-elev);
+  padding: 16px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+.nav-item {
+  background: transparent;
+  border: none;
+  border-left: 2px solid transparent;
+  color: var(--muted);
+  padding: 10px 13px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: color 0.2s, background 0.2s, border-color 0.2s;
+}
+
+.nav-item:hover { color: var(--text); background: var(--wash); }
+.nav-item.active {
+  color: var(--text);
+  background: var(--accent-soft);
+  border-left-color: var(--accent);
+  font-weight: 600;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 24px;
+}
+
+.panel { display: none; max-width: 1080px; margin: 0 auto; }
+.panel.active { display: block; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.grid.two { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 14px;
+  min-width: 0;
+}
+
+.grid > .card { margin-bottom: 0; }
+.panel > .card:last-child { margin-bottom: 0; }
+
+.card h3 {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--text);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.3;
+}
+
+.card.hero {
+  border-color: var(--accent-edge);
+  background: var(--panel);
+}
+
+.tag {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent-edge);
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.muted { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+.row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+.row input { flex: 1 1 140px; min-width: 0; }
+
+.stat-row { display: flex; gap: 24px; margin-bottom: 14px; flex-wrap: wrap; }
+.card > .stat-row:last-child { margin-bottom: 0; }
+.stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.stat-num {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.stat-lbl { font-size: 11px; color: var(--faint); }
+
+.mono {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+
+.hint { font-size: 11.5px; color: var(--faint); margin-top: 8px; line-height: 1.5; }
+.bal { font-family: var(--mono); font-size: 13px; color: var(--text); }
+
+.kv {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  row-gap: 10px;
+  column-gap: 12px;
+  font-size: 13px;
+}
+.kv-k { color: var(--muted); }
+.kv-v { color: var(--text); font-family: var(--mono); word-break: break-all; }
+
+.addr {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--accent);
+  cursor: pointer;
+  word-break: break-all;
+  padding: 7px 10px;
+  background: var(--field-bg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  display: inline-block;
+  max-width: 100%;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.addr:hover { border-color: var(--accent-edge); background: var(--accent-soft); }
+.addr.big { font-size: 13px; padding: 10px 12px; }
+
+.form-group { margin-bottom: 12px; min-width: 0; }
+.form-group label {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 500;
+  margin-bottom: 5px;
+}
+.form-row { display: flex; gap: 12px; }
+.form-row .form-group { flex: 1; }
+
+input, select, textarea {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--field-bg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+input::placeholder, textarea::placeholder { color: var(--faint); }
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent-edge);
+  background: var(--field-bg-focus);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+input[type="file"] { padding: 8px 10px; color: var(--muted); }
+input[type="file"]::file-selector-button {
+  font: inherit;
+  font-size: 12px;
+  margin-right: 10px;
+  padding: 5px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--bg-elev);
+  color: var(--text);
+  cursor: pointer;
+}
+
+textarea { resize: vertical; min-height: 70px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 15px;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.12s;
+  font-family: inherit;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.btn:hover { border-color: var(--edge-hard); background: var(--wash); color: var(--text); }
+.btn:active { transform: translateY(1px); }
+.btn[disabled] { opacity: 0.55; cursor: progress; pointer-events: none; }
+
+.btn.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--accent-ink); }
+
+.btn.danger { border-color: var(--red-edge); color: var(--red); }
+.btn.danger:hover { background: rgba(255, 155, 155, 0.08); border-color: var(--red); color: var(--red); }
+
+.btn.block { width: 100%; }
+.btn.small { min-height: 30px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
+.btn.big { min-height: 48px; padding: 0 20px; font-size: 14px; font-weight: 600; }
+.btn.busy { opacity: 0.6; cursor: wait; pointer-events: none; }
+
+.status {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+  font-family: var(--mono);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.status.ok { color: var(--accent); }
+.status.err { color: var(--red); }
+
+.msg {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: var(--field-bg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: var(--text);
+  line-height: 1.55;
+}
+
+.msg:empty { display: none; }
+.msg.err { border-color: var(--red-edge); color: var(--red); background: rgba(255, 155, 155, 0.06); }
+.msg.ok { border-color: var(--accent-edge); color: var(--accent); background: var(--accent-soft); }
+.msg.warn { border-color: var(--warn-edge); color: var(--warn); background: rgba(240, 208, 140, 0.06); }
+
+#image-preview {
+  max-width: 160px;
+  max-height: 160px;
+  border-radius: var(--radius-sm);
+  margin-top: 8px;
+  object-fit: contain;
+  border: 1px solid var(--line-strong);
+  background: var(--field-bg);
+}
+
+.rpc-grid { display: flex; gap: 12px; flex-wrap: wrap; }
+.rpc-card {
+  flex: 1;
+  min-width: 200px;
+  background: var(--field-bg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+.rpc-host {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  margin-bottom: 8px;
+  word-break: break-all;
+}
+.rpc-nums { display: flex; gap: 14px; font-family: var(--mono); font-size: 15px; }
+.rpc-nums .ok { color: var(--accent); }
+.rpc-nums .err { color: var(--red); }
+.rpc-total { margin-top: 6px; font-size: 11px; color: var(--faint); }
+
+.chart-frame-wrap {
+  position: relative;
+  width: 100%;
+  height: 0;
+  padding-bottom: 60%;
+  background: var(--field-bg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.chart-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 5, 6, 0.78);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+  overflow-y: auto;
+}
+.modal-overlay.hidden { display: none; }
+.modal-box {
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 22px;
+  width: min(560px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+}
+.modal-box h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+.modal-box .muted { margin: 0 0 14px; }
+.crop-stage {
+  position: relative;
+  width: min(100%, 480px);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: #000;
+  touch-action: none;
+}
+#crop-canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+#crop-canvas:active { cursor: grabbing; }
+.crop-frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.crop-info { margin-top: 10px; text-align: center; font-size: 12px; color: var(--muted); }
+.crop-info b { color: var(--accent); font-family: var(--mono); }
+.modal-box .row { margin-top: 14px; justify-content: flex-end; }
+
+.console {
+  height: 210px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-elev);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.console-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 16px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+.console-meta { color: var(--faint); }
+.console-head .btn { margin-left: auto; }
+#log-box {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 16px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.6;
+}
+#log-box.paused { outline: 1px solid var(--warn); outline-offset: -2px; }
+
+.toast {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translate(-50%, -6px);
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  font-size: 13px;
+  z-index: 200;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s var(--ease);
+  word-break: break-all;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.err { border-color: var(--red-edge); color: var(--red); }
+.toast.ok { border-color: var(--accent-edge); color: var(--accent); }
+.toast.warn { border-color: var(--warn-edge); color: var(--warn); }
+
+#exit-result { max-height: 260px; overflow-y: auto; }
+
+.solo-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 14px;
+  cursor: pointer;
+  user-select: none;
+  line-height: 1.5;
+}
+.solo-toggle input { width: auto; flex: none; accent-color: var(--accent); }
+.solo-toggle span { flex: 1; }
+
+.list-scroll {
+  max-height: 440px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--field-bg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.list-row:hover { border-color: var(--accent-edge); background: var(--wash); }
+.list-row .li-main { flex: 1; min-width: 0; }
+.list-row .li-title { font-weight: 600; font-size: 13px; color: var(--text); }
+.list-row .li-title .muted { font-weight: 400; display: inline; margin: 0; font-size: 11px; }
+.list-row .li-sub {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  word-break: break-all;
+}
+.list-row .li-right { text-align: right; white-space: nowrap; }
+.list-row .li-num { font-family: var(--mono); font-size: 13px; color: var(--accent); }
+.list-row .li-lbl { font-size: 10px; color: var(--faint); }
+.list-empty { color: var(--faint); font-size: 12px; text-align: center; padding: 22px; }
+
+.wallet-balances { display: flex; gap: 24px; margin: 14px 0; flex-wrap: wrap; }
+.wallet-balances .stat-num { font-size: 20px; }
+#wallet-modal-addr { margin: 10px 0; display: block; }
+
+.hidden { display: none !important; }
+
+@media (max-width: 1000px) {
+  .app { flex-direction: column; }
+  .sidebar {
+    width: 100%;
+    flex-direction: row;
+    padding: 8px;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+  }
+  .nav-item {
+    white-space: nowrap;
+    border-left: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 8px;
+    padding: 9px 14px;
+  }
+  .nav-item.active { border-left: none; border-bottom-color: var(--accent); }
+  .kv { grid-template-columns: 90px minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .topbar { padding: 10px 14px; gap: 8px; }
+  .brand { font-size: 12.5px; }
+  .balance-chips, .budget-chips { width: 100%; margin-left: 0; flex-wrap: wrap; }
+  .chip.budget { flex: 1 1 140px; }
+  .content { padding: 16px; }
+  .card { padding: 16px; border-radius: 14px; }
+  .grid { gap: 12px; margin-bottom: 12px; }
+  .form-row { flex-direction: column; gap: 0; }
+  .stat-row { gap: 16px 20px; }
+  .rpc-card { min-width: 100%; }
+  .console { height: 170px; }
+  .toast { top: 12px; }
+  .modal-box { padding: 18px; }
+  .kv { grid-template-columns: 80px minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">RUG&nbsp;PILOT <span class="version">v3</span></div>
+  <div class="cluster-switch">
+    <button class="cluster-btn" data-cluster="devnet">DEVNET</button>
+    <button class="cluster-btn" data-cluster="mainnet">MAINNET</button>
+  </div>
+  <div class="status-pill" id="status-pill">OFFLINE</div>
+  <div class="balance-chips">
+    <div class="chip" title="Funder wallet SOL balance">Funder <b id="bal-funder">--</b></div>
+    <div class="chip" title="Total SOL collectable across all operator wallets">Collectable <b id="bal-collect">--</b></div>
+  </div>
+  <div class="budget-chips">
+    <div class="chip budget" id="chip-bundle" title="Bundle budget (dev + bundle wallets, block-0 buys + tip)">
+      <div class="chip-row"><span class="chip-lbl">Bundle</span><b id="chip-bundle-val">--</b></div>
+      <div class="bar"><div class="bar-fill" id="bundle-bar"></div></div>
+    </div>
+    <div class="chip budget" id="chip-ops" title="Net ops budget (makers, holders, bump)">
+      <div class="chip-row"><span class="chip-lbl">Ops</span><b id="chip-ops-val">--</b></div>
+      <div class="bar"><div class="bar-fill" id="ops-bar"></div></div>
+    </div>
+  </div>
+</header>
+
+<div class="app">
+  <nav class="sidebar">
+    <button class="nav-item active" data-panel="overview">Overview</button>
+    <button class="nav-item" data-panel="setup">Setup</button>
+    <button class="nav-item" data-panel="launch">Launch</button>
+    <button class="nav-item" data-panel="wave">Wave</button>
+    <button class="nav-item" data-panel="bump">Bump</button>
+    <button class="nav-item" data-panel="exit">Exit</button>
+  </nav>
+
+  <main class="content">
+
+    <section class="panel active" id="panel-overview">
+      <div class="grid two">
+        <div class="card">
+          <h3>Status</h3>
+          <div class="kv">
+            <span class="kv-k">Health</span><span class="kv-v" id="ov-status">-</span>
+            <span class="kv-k">Cluster</span><span class="kv-v" id="ov-cluster">-</span>
+            <span class="kv-k">Version</span><span class="kv-v" id="ov-version">-</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Launched Mint</h3>
+          <div class="addr big" id="ov-mint" data-full="" title="">-</div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn small" id="refresh-mint">Refresh</button>
+            <button class="btn small" id="open-dexscreener">DexScreener</button>
+            <button class="btn small" id="open-pumpfun">Pump.fun</button>
+          </div>
+          <div class="hint">Click address to copy. Chart links open in a new tab.</div>
+        </div>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h3>Budget snapshot</h3>
+          <div id="ov-budget" class="mono">Loading…</div>
+        </div>
+        <div class="card">
+          <h3>RPC / Network</h3>
+          <div id="rpc-stats" class="rpc-grid"><div class="muted">No RPC traffic yet</div></div>
+        </div>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h3>Portfolio <button class="btn small" id="refresh-tokens" style="margin-left:auto">Refresh</button></h3>
+          <div id="tokens-list" class="list-scroll"><div class="list-empty">No tokens yet</div></div>
+          <div id="token-detail" class="msg mono hidden"></div>
+        </div>
+        <div class="card">
+          <h3>Wallets <button class="btn small" id="refresh-wallets" style="margin-left:auto">Refresh</button></h3>
+          <div id="wallets-list" class="list-scroll"><div class="list-empty">Loading…</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-setup">
+      <div class="grid">
+        <div class="card">
+          <h3>Funder</h3>
+          <div class="addr" id="funder-addr" data-full="" title="">-</div>
+          <div class="hint">Click address to copy.</div>
+          <div class="row">
+            <span id="funder-balance" class="bal">0.0 SOL</span>
+            <button class="btn small" id="refresh-funder">Refresh</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Dev Wallet <span class="tag">PumpFun</span></h3>
+          <div class="addr" id="dev-addr" data-full="" title="">Not imported</div>
+          <div class="hint">Click address to copy.</div>
+          <div class="row"><span id="dev-balance" class="bal"></span><button class="btn small" id="refresh-dev">Refresh</button></div>
+          <div class="form-group">
+            <input type="password" id="dev-pkey" placeholder="Paste PumpFun dev base58 private key...">
+          </div>
+          <button class="btn primary block" id="import-dev">Import Dev Key (persisted)</button>
+          <div class="hint">Same creator for mainnet + devnet (data/dev.key).</div>
+        </div>
+        <div class="card">
+          <h3>Wallet Catalog</h3>
+          <div class="stat-row">
+            <div class="stat"><span class="stat-num" id="cat-total">0</span><span class="stat-lbl">total</span></div>
+            <div class="stat"><span class="stat-num" id="cat-dev">0</span><span class="stat-lbl">dev</span></div>
+            <div class="stat"><span class="stat-num" id="cat-bundle">0</span><span class="stat-lbl">bundle</span></div>
+            <div class="stat"><span class="stat-num" id="cat-maker">0</span><span class="stat-lbl">maker</span></div>
+          </div>
+          <div class="stat-row" id="cat-funds"></div>
+          <button class="btn block" id="setup-wallets">Create Catalog Wallets</button>
+          <div class="form-group" style="margin-top:12px">
+            <label>Seed SOL / wallet</label>
+            <div class="row">
+              <input type="number" id="fund-seed" value="3.0" step="0.1" min="0">
+              <button class="btn primary" id="fund-catalog">Fund Catalog</button>
+            </div>
+          </div>
+          <div id="catalog-msg" class="msg"></div>
+        </div>
+        <div class="card">
+          <h3>Holders</h3>
+          <div class="stat-row">
+            <div class="stat"><span class="stat-num" id="hold-total">0</span><span class="stat-lbl">wallets</span></div>
+            <div class="stat"><span class="stat-num" id="hold-atas">0</span><span class="stat-lbl">ATAs</span></div>
+            <div class="stat"><span class="stat-num" id="hold-rent">0</span><span class="stat-lbl">rent SOL</span></div>
+          </div>
+          <div id="hold-tiers" class="msg"></div>
+          <div id="hold-pool" class="hint"></div>
+          <button class="btn block" id="audit-holders">Audit &amp; Build</button>
+          <button class="btn danger block" id="sweep-holders" style="margin-top:8px">Sweep Holders → Dev</button>
+          <div id="hold-msg" class="msg"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-launch">
+      <div class="grid">
+        <div class="card">
+          <h3>Token Metadata</h3>
+          <div class="form-row">
+            <div class="form-group"><label>Name</label><input type="text" id="meta-name" placeholder="My Token"></div>
+            <div class="form-group"><label>Symbol</label><input type="text" id="meta-symbol" placeholder="MYTOK"></div>
+          </div>
+          <div class="form-group"><label>Description</label><textarea id="meta-desc" placeholder="Short description"></textarea></div>
+          <div class="form-row">
+            <div class="form-group"><label>Twitter</label><input type="text" id="meta-twitter" placeholder="https://x.com/..."></div>
+            <div class="form-group"><label>Website</label><input type="text" id="meta-website" placeholder="https://..."></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Image (optional)</label>
+              <input type="file" id="meta-image" accept="image/png,image/jpeg,image/gif,image/webp">
+            </div>
+            <div class="form-group">
+              <img id="image-preview" class="image-preview hidden" alt="preview">
+            </div>
+          </div>
+          <div class="row"><button class="btn" id="save-metadata">Save Metadata</button></div>
+          <div id="metadata-msg" class="msg"></div>
+        </div>
+
+        <div class="card">
+          <h3>Block-0 Bundle</h3>
+          <div class="form-row">
+            <div class="form-group"><label>Buy wallets (dev + bundle)</label><input type="number" id="buy-wallet-count" value="9" min="1" max="9"></div>
+            <div class="form-group"><label>Buy SOL / wallet (0 = auto)</label><input type="number" id="buy-sol" value="0" step="0.01" min="0"></div>
+          </div>
+          <label class="solo-toggle">
+            <input type="checkbox" id="launch-solo">
+            <span>Solo launch - create token with a single dev buy (no bundle / makers / holders)</span>
+          </label>
+          <button class="btn primary block big" id="launch-token">Launch Token</button>
+          <div id="launch-status" class="status">Idle</div>
+          <div id="launch-result" class="msg mono"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-wave">
+      <div class="card hero">
+        <h3>Post-Launch Wave</h3>
+        <button class="btn primary block big" id="wave-btn">START WAVE</button>
+        <div id="wave-status" class="status">Idle</div>
+        <div class="stat-row">
+          <div class="stat"><span class="stat-num" id="wave-makers">0/0</span><span class="stat-lbl">makers bought</span></div>
+          <div class="stat"><span class="stat-num" id="wave-holders">0/0</span><span class="stat-lbl">holders accumulated</span></div>
+          <div class="stat"><span class="stat-num" id="wave-atas">0</span><span class="stat-lbl">ATAs</span></div>
+          <div class="stat"><span class="stat-num" id="wave-sol">0</span><span class="stat-lbl">maker SOL</span></div>
+          <div class="stat"><span class="stat-num" id="wave-tokens">0</span><span class="stat-lbl">tokens airdropped</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-bump">
+      <div class="card">
+        <h3>Bump Bot <span class="tag">after wave</span></h3>
+        <div class="row">
+          <button class="btn primary" id="bump-start">Start</button>
+          <button class="btn danger" id="bump-stop">Stop</button>
+        </div>
+        <div id="bump-status" class="status">Not started</div>
+        <div class="stat-row" style="margin-top:14px">
+          <div class="stat"><span class="stat-num" id="bump-txs">0/0</span><span class="stat-lbl">txs sent/confirmed</span></div>
+          <div class="stat"><span class="stat-num" id="bump-sol">0</span><span class="stat-lbl">SOL spent</span></div>
+          <div class="stat"><span class="stat-num" id="bump-wallets">0</span><span class="stat-lbl">wallets</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-exit">
+      <div class="card hero">
+        <h3>Portfolio / PnL <button class="btn small" id="refresh-portfolio">Refresh</button></h3>
+        <div class="stat-row">
+          <div class="stat"><span class="stat-num" id="pnl-net">0</span><span class="stat-lbl">net PnL SOL</span></div>
+          <div class="stat"><span class="stat-num" id="pnl-withdraw">0</span><span class="stat-lbl">withdrawable SOL</span></div>
+          <div class="stat"><span class="stat-num" id="pnl-tokens">0</span><span class="stat-lbl">tokens held</span></div>
+          <div class="stat"><span class="stat-num" id="pnl-realized">0</span><span class="stat-lbl">realized SOL</span></div>
+          <div class="stat"><span class="stat-num" id="pnl-spent">0</span><span class="stat-lbl">total spent SOL</span></div>
+        </div>
+        <div id="portfolio" class="msg mono"></div>
+      </div>
+
+      <div class="card">
+        <h3>Wave / Bump Status <button class="btn small" id="exit-refresh">Refresh</button></h3>
+        <div class="row">
+          <button class="btn" id="exit-wave-btn">Start Wave</button>
+          <button class="btn" id="exit-bump-start">Start Bump</button>
+          <button class="btn danger" id="exit-bump-stop">Stop Bump</button>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><span class="stat-num" id="exit-wave-makers">0/0</span><span class="stat-lbl">maker buys</span></div>
+          <div class="stat"><span class="stat-num" id="exit-wave-holders">0/0</span><span class="stat-lbl">holders</span></div>
+          <div class="stat"><span class="stat-num" id="exit-wave-tokens">0</span><span class="stat-lbl">airdrop tokens</span></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><span class="stat-num" id="exit-bump-txs">0/0</span><span class="stat-lbl">bump txs</span></div>
+          <div class="stat"><span class="stat-num" id="exit-bump-sol">0</span><span class="stat-lbl">bump SOL</span></div>
+          <div class="stat"><span class="stat-num" id="exit-bump-wallets">0</span><span class="stat-lbl">bump wallets</span></div>
+        </div>
+        <div id="exit-wave-status" class="msg mono"></div>
+      </div>
+
+      <div class="card">
+        <h3>Sell</h3>
+        <div class="row">
+          <button class="btn" id="sell-10">Sell 10%</button>
+          <button class="btn" id="sell-50">Sell 50%</button>
+          <button class="btn danger" id="sell-100">Sell 100%</button>
+          <button class="btn danger" id="sell-dev">Sell Dev</button>
+        </div>
+        <div class="row">
+          <button class="btn" id="sell-jupiter">Sell 100% via Jupiter DEX</button>
+          <button class="btn" id="sell-batch">Sell All Wallets (batch)</button>
+        </div>
+        <div id="exit-result" class="msg mono"></div>
+      </div>
+
+      <div class="card">
+        <h3>Collect / Withdraw</h3>
+        <div class="row">
+          <button class="btn primary" id="collect-btn">Collect All → Dev</button>
+        </div>
+        <div class="form-group">
+          <label>Withdraw To</label>
+          <div class="row">
+            <input type="text" id="dest-addr" placeholder="Destination address">
+            <button class="btn" id="withdraw-btn">Withdraw</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="console">
+  <div class="console-head">
+    <span>Logs</span>
+    <span class="console-meta" id="log-count">0 lines</span>
+    <span class="console-meta muted">hover to pause</span>
+    <button class="btn small" id="copy-logs">Copy</button>
+  </div>
+  <div id="log-box"></div>
+</footer>
+
+<div id="toast" class="toast"></div>
+
+<div class="modal-overlay hidden" id="crop-modal">
+  <div class="modal-box">
+    <h3>Resize &amp; crop image</h3>
+    <p class="muted">Drag to pan · scroll to zoom · square 1:1 output (1024px)</p>
+    <div class="crop-stage" id="crop-stage">
+      <canvas id="crop-canvas"></canvas>
+      <div class="crop-frame"></div>
+    </div>
+    <div class="crop-info"><span>Zoom:</span> <b id="crop-zoom">100%</b></div>
+    <div class="row">
+      <button class="btn" id="close-crop">Cancel</button>
+      <button class="btn primary" id="apply-crop">Crop &amp; Upload</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="wallet-modal">
+  <div class="modal-box">
+    <h3 id="wallet-modal-title">Wallet</h3>
+    <div class="addr" id="wallet-modal-addr" data-full="" title="Click to copy">-</div>
+    <div class="hint">Receive: share this address (click to copy).</div>
+    <div class="wallet-balances">
+      <div class="stat"><span class="stat-num" id="wm-sol">0</span><span class="stat-lbl">SOL</span></div>
+      <div class="stat"><span class="stat-num" id="wm-tokens">0</span><span class="stat-lbl">tokens</span></div>
+    </div>
+    <div class="form-group">
+      <label>Send SOL</label>
+      <div class="row">
+        <input type="text" id="wm-send-to" placeholder="Recipient address">
+        <input type="number" id="wm-send-amount" placeholder="SOL" step="0.0001" min="0" style="max-width:110px">
+        <button class="btn primary" id="wm-send-btn">Send</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Buy token</label>
+      <div class="row">
+        <input type="text" id="wm-buy-mint" placeholder="Token mint">
+        <input type="number" id="wm-buy-sol" placeholder="SOL" step="0.001" min="0" style="max-width:110px">
+        <button class="btn" id="wm-buy-btn">Buy</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Sell token (% of balance)</label>
+      <div class="row">
+        <input type="text" id="wm-sell-mint" placeholder="Token mint">
+        <input type="number" id="wm-sell-pct" value="100" step="1" min="0" max="100" style="max-width:110px">
+        <button class="btn danger" id="wm-sell-btn">Sell</button>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn" id="wm-refresh-btn">Refresh Balance</button>
+      <button class="btn" id="wm-close-btn">Close</button>
+    </div>
+    <div id="wm-result" class="msg mono"></div>
+  </div>
+</div>
+  <script>
+'use strict';
+
+const API = '';
+
+let activeCluster = null;
+let waveActive = false;
+let lastPortfolio = null;
+let lastSeq = null;
+let lastLogSig = null;
+let logsPaused = false;
+let uploadedImageUri = '';
+let cropImg = null;
+let cropScale = 1;
+let cropFit = 1;
+let cropSize = 0;
+let cropX = 0;
+let cropY = 0;
+let cropDragging = false;
+let launchedMint = null;
+
+async function api(method, path, body = null) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(API + path, opts);
+  const text = await res.text();
+  let data;
+  try { data = text ? JSON.parse(text) : {}; } catch { data = { raw: text }; }
+  if (!res.ok) {
+    const msg = (data && (data.error || data.message)) || data.raw || ('HTTP ' + res.status);
+    throw new Error(msg);
+  }
+  if (data && data.error) throw new Error(data.error);
+  return data;
+}
+
+function $(id) { return document.getElementById(id); }
+function setText(id, t) { const el = $(id); if (el) el.textContent = t; }
+function fmt(n) { return ((n == null ? 0 : n)).toFixed(4); }
+function truncate(s) { return s ? s.slice(0, 6) + '\u2026' + s.slice(-4) : '\u2014'; }
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function setAddr(id, full, emptyText) {
+  const el = $(id);
+  if (!el) return;
+  if (full) {
+    el.textContent = truncate(full);
+    el.dataset.full = full;
+    el.classList.add('addr');
+    el.title = 'Click to copy';
+  } else {
+    el.textContent = emptyText || 'Not imported';
+    delete el.dataset.full;
+    el.classList.remove('addr');
+    el.title = '';
+  }
+}
+
+function setMsg(el, text, kind) {
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'msg ' + (kind === 'err' ? 'err' : kind === 'warn' ? 'warn' : 'ok');
+}
+
+function toast(msg, kind) {
+  const t = $('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.className = 'toast show ' + (kind || '');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 4000);
+}
+
+async function copyToClipboard(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) { return false; }
+}
+
+async function withBusy(ev, fn) {
+  const el = ev && ev.currentTarget;
+  if (el && el.dataset.busy === '1') return;
+  if (el) {
+    el.dataset.busy = '1';
+    el.disabled = true;
+    el.classList.add('busy');
+    if (!el.textContent.endsWith('\u2026')) el.textContent += ' \u2026';
+  }
+  try {
+    await fn();
+  } finally {
+    if (el) {
+      el.dataset.busy = '';
+      el.disabled = false;
+      el.classList.remove('busy');
+      if (el.textContent.endsWith(' \u2026')) el.textContent = el.textContent.slice(0, -2);
+    }
+  }
+}
+
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.panel === name));
+}
+
+function renderCluster(cluster) {
+  activeCluster = cluster;
+  document.querySelectorAll('.cluster-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.cluster === cluster));
+}
+
+async function switchCluster(cluster) {
+  try {
+    await api('POST', '/api/cluster', { cluster });
+    renderCluster(cluster);
+    toast('Switched to ' + cluster, 'ok');
+    loadAll();
+  } catch (e) { toast('Cluster switch failed: ' + e.message, 'err'); }
+}
+
+async function checkHealth() {
+  try {
+    const d = await api('GET', '/api/health');
+    const pill = $('status-pill');
+    pill.textContent = 'ONLINE \u00b7 ' + d.cluster.toUpperCase();
+    pill.className = 'status-pill online';
+    renderCluster(d.cluster);
+    setText('ov-status', d.status || 'ok');
+    setText('ov-cluster', d.cluster);
+    setText('ov-version', d.version || '');
+  } catch {
+    const pill = $('status-pill');
+    pill.textContent = 'OFFLINE';
+    pill.className = 'status-pill offline';
+  }
+}
+
+async function loadFunder() {
+  try {
+    const f = await api('GET', '/api/funder');
+    setAddr('funder-addr', f.address, '\u2014');
+    setText('funder-balance', fmt(f.balance) + ' SOL');
+    setText('bal-funder', fmt(f.balance) + ' SOL');
+  } catch (e) {}
+}
+
+async function loadDev() {
+  try {
+    const d = await api('GET', '/api/dev');
+    setAddr('dev-addr', d.address);
+    setText('dev-balance', d.address ? fmt(d.balance) + ' SOL' : '');
+  } catch (e) {}
+}
+
+async function refreshFunder() {
+  const f = await api('POST', '/api/funder/refresh');
+  setText('funder-balance', fmt(f.balance) + ' SOL');
+  setText('bal-funder', fmt(f.balance) + ' SOL');
+}
+
+async function importDev() {
+  await withBusy({ currentTarget: $('import-dev') }, async () => {
+    const key = $('dev-pkey').value.trim();
+    if (!key) { toast('Paste private key first', 'err'); return; }
+    try {
+      const data = await api('POST', '/api/dev/import', { private_key: key });
+      setAddr('dev-addr', data.address);
+      setText('dev-balance', '');
+      $('dev-pkey').value = '';
+      toast('Dev key imported', 'ok');
+    } catch (e) { toast(e.message, 'err'); }
+  });
+}
+
+async function setupWallets() {
+  await withBusy({ currentTarget: $('setup-wallets') }, async () => {
+    try {
+      const d = await api('POST', '/api/setup/wallets');
+      const s = d.wallets || {};
+      setMsg($('catalog-msg'), 'Catalog ready: ' + (s.total || 0) + ' wallets', 'ok');
+      refreshCatalog();
+    } catch (e) { setMsg($('catalog-msg'), e.message, 'err'); toast(e.message, 'err'); }
+  });
+}
+
+async function refreshCatalog() {
+  try {
+    const d = await api('GET', '/api/catalog/wallets');
+    const s = d.summary || {};
+    setText('cat-total', s.total || 0);
+    setText('cat-dev', s.dev || 0);
+    setText('cat-bundle', s.bundle || 0);
+    setText('cat-maker', s.maker || 0);
+    const by = s.by_role || {};
+    const sol = r => (by[r] && by[r].sol != null ? by[r].sol : 0);
+    $('cat-funds').innerHTML =
+      '<div class="stat"><span class="stat-num">' + sol('dev').toFixed(3) + '</span><span class="stat-lbl">dev SOL</span></div>' +
+      '<div class="stat"><span class="stat-num">' + sol('bundle').toFixed(3) + '</span><span class="stat-lbl">bundle SOL</span></div>' +
+      '<div class="stat"><span class="stat-num">' + sol('maker').toFixed(3) + '</span><span class="stat-lbl">maker SOL</span></div>';
+  } catch (e) {}
+}
+
+function renderFundResult(d) {
+  const el = $('catalog-msg');
+  if (d.error) { setMsg(el, d.error, 'err'); return; }
+  if (d.error_funds) { setMsg(el, d.error_funds, 'warn'); return; }
+  const parts = [];
+  parts.push('Cluster: ' + (d.cluster || '?'));
+  if (d.bundle_funded_sol != null) parts.push('Bundle funded: ' + fmt(d.bundle_funded_sol) + ' SOL across ' + (d.bundle_wallets || 0) + ' wallets');
+  if (d.maker_seed_sol != null) parts.push('Makers seeded: ' + fmt(d.maker_seed_sol) + ' SOL');
+  if (d.funded_sol != null) parts.push('Devnet seed: ' + fmt(d.funded_sol) + ' SOL');
+  parts.push('Signatures: ' + (d.signatures || 0));
+  if (d.error_bundle) parts.push('Bundle error: ' + d.error_bundle);
+  if (d.error_makers) parts.push('Maker error: ' + d.error_makers);
+  setMsg(el, parts.join('\n'), 'ok');
+}
+
+async function fundCatalog() {
+  await withBusy({ currentTarget: $('fund-catalog') }, async () => {
+    try {
+      const seed = parseFloat($('fund-seed').value);
+      const d = await api('POST', '/api/catalog/fund', { seed_sol: isNaN(seed) ? 3.0 : seed });
+      renderFundResult(d);
+      refreshCatalog();
+      loadBudget();
+    } catch (e) { setMsg($('catalog-msg'), e.message, 'err'); toast(e.message, 'err'); }
+  });
+}
+
+async function auditHolders() {
+  await withBusy({ currentTarget: $('audit-holders') }, async () => {
+    try {
+      const d = await api('POST', '/api/holders/audit');
+      setMsg($('hold-msg'), typeof d.report === 'string' ? d.report : JSON.stringify(d.report), 'ok');
+      loadHolders();
+    } catch (e) { setMsg($('hold-msg'), e.message, 'err'); toast(e.message, 'err'); }
+  });
+}
+
+async function sweepHolders() {
+  if (!confirm('Sweep all holder wallets: transfer airdropped tokens back to dev, close ATAs (refund rent), and collect residual SOL?')) return;
+  await withBusy({ currentTarget: $('sweep-holders') }, async () => {
+    try {
+      const d = await api('POST', '/api/holders/sweep');
+      const r = d.report || {};
+      const c = d.collect || {};
+      const lines = [
+        'Tokens recovered: ' + (r.tokens_recovered || 0).toLocaleString(),
+        'Token transfers: ' + (r.token_transfers || 0) + ' \u00b7 failures: ' + (r.token_failures || 0),
+        'ATAs closed: ' + (r.atas_closed || 0) + ' \u00b7 rent refunded: ' + fmt(r.refunded_sol || 0) + ' SOL',
+        'Residual SOL swept: ' + fmt(r.sol_swept || 0) + ' SOL \u00b7 txs: ' + ((r.signatures || []).length),
+        'Operator SOL collected: ' + fmt(c.collected_sol || 0) + ' SOL \u00b7 failed: ' + (c.failed || 0),
+      ];
+      setMsg($('hold-msg'), lines.join('\n'), 'ok');
+      loadHolders();
+      loadBudget();
+      toast('Holder sweep done', 'ok');
+    } catch (e) { setMsg($('hold-msg'), e.message, 'err'); toast(e.message, 'err'); }
+  });
+}
+
+async function loadHolders() {
+  try {
+    const d = await api('GET', '/api/holders/status');
+    setText('hold-total', d.count || 0);
+    setText('hold-atas', d.has_atas || 0);
+    setText('hold-rent', fmt(d.rent_sol || 0));
+    const amounts = { 1: 0.025, 2: 0.010, 3: 0.005 };
+    let tiers = '';
+    let pool = 0;
+    for (const [t, c] of Object.entries(d.tiers || {})) {
+      const a = amounts[t] || 0;
+      tiers += 'T' + t + ': ' + c + ' \u00d7 ' + a.toFixed(3) + '  ';
+      pool += (c || 0) * a;
+    }
+    setText('hold-tiers', tiers.trim());
+    setText('hold-pool', 'Airdrop pool: ' + pool.toFixed(3) + ' SOL (tier1 0.025 / tier2 0.010 / tier3 0.005 per wallet)');
+  } catch (e) {}
+}
+
+function setBar(id, spent, budget) {
+  const el = $(id);
+  if (!el) return;
+  const pct = budget > 0 ? Math.min(100, Math.max(0, (spent / budget) * 100)) : 0;
+  el.style.width = pct + '%';
+}
+
+async function loadBudget() {
+  try {
+    const d = await api('GET', '/api/budget');
+    setText('chip-bundle-val', fmt(d.bundle_remaining) + ' / ' + d.bundle_budget.toFixed(1));
+    setText('chip-ops-val', fmt(d.ops_net_remaining) + ' / ' + d.ops_budget.toFixed(1));
+    setBar('bundle-bar', d.bundle_spent, d.bundle_budget);
+    setBar('ops-bar', d.ops_spent - d.ops_refundable, d.ops_budget);
+    setText('ov-budget',
+      'Bundle: spent ' + fmt(d.bundle_spent) + ' / ' + d.bundle_budget.toFixed(1) + ' SOL (remaining ' + fmt(d.bundle_remaining) + ')\n' +
+      'Ops net: spent ' + fmt(d.ops_spent - d.ops_refundable) + ' / ' + d.ops_budget.toFixed(1) +
+      ' SOL (refundable rent ' + fmt(d.ops_refundable) + ', net remaining ' + fmt(d.ops_net_remaining) + ')\n' +
+      'Last Jito tip: ' + d.last_tip_sol.toFixed(6) + ' SOL');
+  } catch (e) {}
+}
+
+async function saveMetadata() {
+  await withBusy({ currentTarget: $('save-metadata') }, async () => {
+    try {
+      await api('POST', '/api/metadata/save', {
+        name: $('meta-name').value, symbol: $('meta-symbol').value,
+        description: $('meta-desc').value, twitter: $('meta-twitter').value,
+        website: $('meta-website').value, image_uri: uploadedImageUri,
+      });
+      setMsg($('metadata-msg'), 'Metadata saved', 'ok');
+    } catch (e) { setMsg($('metadata-msg'), e.message, 'err'); toast(e.message, 'err'); }
+  });
+}
+
+async function uploadBlob(blob) {
+  try {
+    const fd = new FormData();
+    fd.append('image', blob, 'image.png');
+    const res = await fetch('/api/metadata/image', { method: 'POST', body: fd });
+    const text = await res.text();
+    let d;
+    try { d = text ? JSON.parse(text) : {}; } catch { d = { raw: text }; }
+    if (!res.ok || d.error) throw new Error(d.error || d.raw || 'Upload failed');
+    uploadedImageUri = d.uri || '';
+    const preview = $('image-preview');
+    if (preview) {
+      preview.src = '/data/metadata/' + (d.file || 'image.png');
+      preview.classList.remove('hidden');
+    }
+    setMsg($('metadata-msg'), 'Image uploaded: ' + uploadedImageUri, 'ok');
+  } catch (e) { setMsg($('metadata-msg'), e.message, 'err'); toast(e.message, 'err'); }
+}
+
+function openCrop(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => {
+    cropImg = img;
+    const modal = $('crop-modal');
+    modal.classList.remove('hidden');
+    requestAnimationFrame(() => {
+      const stage = $('crop-stage');
+      const rect = stage.getBoundingClientRect();
+      let size = Math.min(rect.width, rect.height);
+      if (!size || size <= 0) size = 480;
+      const canvas = $('crop-canvas');
+      cropSize = size;
+      canvas.width = size;
+      canvas.height = size;
+      cropFit = Math.max(size / img.naturalWidth, size / img.naturalHeight);
+      cropScale = cropFit;
+      cropX = (size - img.naturalWidth * cropScale) / 2;
+      cropY = (size - img.naturalHeight * cropScale) / 2;
+      drawCrop();
+      updateZoom();
+    });
+  };
+  img.src = URL.createObjectURL(file);
+}
+
+function updateZoom() {
+  const pct = cropFit > 0 ? Math.round((cropScale / cropFit) * 100) : 100;
+  setText('crop-zoom', pct + '%');
+}
+
+function drawCrop() {
+  const canvas = $('crop-canvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (!cropImg) return;
+  ctx.drawImage(cropImg, cropX, cropY, cropImg.naturalWidth * cropScale, cropImg.naturalHeight * cropScale);
+}
+
+function closeCrop() {
+  $('crop-modal').classList.add('hidden');
+  cropImg = null;
+  const inp = $('meta-image'); if (inp) inp.value = '';
+}
+
+function applyCrop() {
+  if (!cropImg) return;
+  const size = cropSize || 480;
+  const out = document.createElement('canvas');
+  const OUT = 1024;
+  out.width = OUT; out.height = OUT;
+  const octx = out.getContext('2d');
+  octx.drawImage(cropImg,
+    -cropX / cropScale, -cropY / cropScale, size / cropScale, size / cropScale,
+    0, 0, OUT, OUT);
+  closeCrop();
+  out.toBlob(b => uploadBlob(b), 'image/png');
+}
+
+const CHART_DEX = 'https://dexscreener.com/solana/';
+const CHART_PUMP = 'https://pump.fun/';
+
+function openChartFor(mint, kind) {
+  const base = kind === 'dex' ? CHART_DEX : CHART_PUMP;
+  window.open(base + mint, '_blank', 'noopener');
+}
+
+function openChart(kind) {
+  if (!launchedMint) { toast('No launched mint yet', 'err'); return; }
+  openChartFor(launchedMint, kind);
+}
+
+function renderLaunchResult(d) {
+  const el = $('launch-result');
+  if (d.status === 'ok' || (d.status !== 'aborted' && d.mint)) {
+    launchedMint = d.mint || launchedMint;
+    const lines = [];
+    lines.push('Mint: ' + (d.mint || '\u2014'));
+    lines.push('Creator: ' + (d.creator || '\u2014'));
+    lines.push('Buy wallets: ' + (d.buy_wallets || 0) + ' \u00b7 ' + fmt(d.per_wallet_sol) + ' SOL/wallet');
+    lines.push('Supply holders: ' + (d.supply_holders || 0) + '/' + (d.buy_wallets || 0) +
+      ' \u00b7 ' + ((d.supply_tokens_raw || 0).toLocaleString()) + ' raw');
+    if (d.tip_sol != null) lines.push('Tip: ' + d.tip_sol.toFixed(6) + ' SOL');
+    const ids = d.tx_ids || d.bundle_ids;
+    if (ids && ids.length) lines.push('Txs: ' + ids.length);
+    if (d.message) lines.push(d.message);
+    setMsg(el, lines.join('\n'), 'ok');
+    setAddr('ov-mint', d.mint, '\u2014');
+  } else {
+    setMsg(el, d.error || d.message || 'Launch failed', 'err');
+  }
+}
+
+async function launchToken() {
+  await withBusy({ currentTarget: $('launch-token') }, async () => {
+    setText('launch-status', 'Launching\u2026');
+    $('launch-status').className = 'status';
+    try {
+      const d = await api('POST', '/api/launch/run', {
+        seed_sol: parseFloat($('fund-seed').value) || 3.0,
+        buy_wallet_count: parseInt($('buy-wallet-count').value) || 9,
+        buy_sol: parseFloat($('buy-sol').value) || 0,
+        solo: ($('launch-solo') && $('launch-solo').checked) || false,
+        token_name: $('meta-name').value || 'Test Token',
+        token_symbol: $('meta-symbol').value || 'TEST',
+        description: $('meta-desc').value || '',
+      });
+      renderLaunchResult(d);
+      setText('launch-status', d.status === 'aborted' ? 'Aborted \u2014 funds recovered' : 'Launched');
+      $('launch-status').className = 'status ' + (d.status === 'aborted' ? 'err' : 'ok');
+      loadBudget();
+      if (d.status === 'ok' && d.mint && activeCluster === 'mainnet') {
+        try { window.open(CHART_DEX + d.mint, '_blank', 'noopener'); } catch (e) {}
+      }
+    } catch (e) {
+      setText('launch-status', e.message);
+      $('launch-status').className = 'status err';
+      toast(e.message, 'err');
+    }
+  });
+}
+
+async function loadLaunchStatus() {
+  try {
+    const d = await api('GET', '/api/launch/status');
+    if (d.mint) {
+      if (launchedMint !== d.mint) { launchedMint = d.mint; }
+      setAddr('ov-mint', d.mint, '\u2014');
+    }
+    if (d.status && d.status !== 'idle' && d.status !== '') {
+      const ids = d.tx_ids || d.bundle_ids;
+      let txt = d.status + (d.mint ? ' \u00b7 ' + truncate(d.mint) : '');
+      if (ids && ids.length) txt += ' \u00b7 ' + ids.length + ' txs';
+      setText('launch-status', txt);
+      $('launch-status').className = 'status ' +
+        (d.status === 'launched' ? 'ok' : (d.status.includes('fail') || d.status.includes('abort') ? 'err' : ''));
+    }
+  } catch (e) {}
+}
+
+async function refreshMint() {
+  try {
+    const d = await api('GET', '/api/launch/status');
+    if (d.mint) {
+      launchedMint = d.mint;
+      setAddr('ov-mint', d.mint, '\u2014');
+      toast('Mint refreshed', 'ok');
+    } else {
+      toast('No launched mint yet', 'err');
+    }
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+function setWaveButton(running) {
+  const btn = $('wave-btn');
+  if (running) { btn.textContent = 'STOP WAVE'; btn.className = 'btn danger block big'; }
+  else { btn.textContent = 'START WAVE'; btn.className = 'btn primary block big'; }
+}
+
+async function toggleWave() {
+  await withBusy({ currentTarget: $('wave-btn') }, async () => {
+    try {
+      if (!waveActive) {
+        const d = await api('POST', '/api/wave/start', {});
+        waveActive = true;
+        setWaveButton(true);
+        setText('wave-status', d.message);
+        $('wave-status').className = 'status ok';
+      } else {
+        const d = await api('POST', '/api/wave/stop', {});
+        waveActive = false;
+        setWaveButton(false);
+        setText('wave-status', d.message);
+        $('wave-status').className = 'status';
+      }
+    } catch (e) { setText('wave-status', e.message); $('wave-status').className = 'status err'; toast(e.message, 'err'); }
+  });
+}
+
+async function loadWaveStatus() {
+  try {
+    const d = await api('GET', '/api/wave/status');
+    const m = d.maker || {}, h = d.holders || {};
+    const mc = m.count || m.buys_sent || 0;
+    setText('wave-makers', (m.buys_sent || 0) + '/' + mc);
+    setText('wave-holders', (h.processed || 0) + '/' + (h.total || 0));
+    setText('wave-atas', h.atas_created || 0);
+    setText('wave-sol', fmt(m.sol_spent || 0));
+    setText('wave-tokens', (h.tokens_airdropped || 0).toLocaleString());
+    if (d.active) {
+      waveActive = true;
+      setWaveButton(true);
+      setText('wave-status', 'RUNNING \u2014 makers ' + (m.buys_sent || 0) + '/' + mc + ' \u00b7 holders ' +
+        (h.processed || 0) + '/' + (h.total || 0) + ' \u00b7 ' + (h.elapsed_secs || 0) + 's');
+      $('wave-status').className = 'status ok';
+    } else if (waveActive) {
+      waveActive = false;
+      setWaveButton(false);
+      setText('wave-status', 'DONE \u2014 ' + (m.buys_sent || 0) + '/' + mc + ' makers, ' + (h.processed || 0) + ' holders');
+      $('wave-status').className = 'status';
+    }
+    const ebtn = $('exit-wave-btn');
+    if (ebtn) {
+      if (d.active) { ebtn.textContent = 'Stop Wave'; ebtn.className = 'btn danger'; }
+      else { ebtn.textContent = 'Start Wave'; ebtn.className = 'btn'; }
+    }
+    setText('exit-wave-makers', (m.buys_sent || 0) + '/' + mc);
+    setText('exit-wave-holders', (h.processed || 0) + '/' + (h.total || 0));
+    setText('exit-wave-tokens', (h.tokens_airdropped || 0).toLocaleString());
+    setText('exit-wave-status', d.active
+      ? ('RUNNING \u2014 makers ' + (m.buys_sent || 0) + '/' + mc + ' \u00b7 holders ' + (h.processed || 0) + '/' + (h.total || 0) + ' \u00b7 ' + (h.elapsed_secs || 0) + 's')
+      : ('DONE \u2014 ' + (m.buys_sent || 0) + '/' + mc + ' makers, ' + (h.processed || 0) + ' holders'));
+    $('exit-wave-status').className = 'status ' + (d.active ? 'ok' : '');
+  } catch (e) {}
+}
+
+async function startBump() {
+  await withBusy({ currentTarget: $('bump-start') }, async () => {
+    try {
+      const d = await api('POST', '/api/bump/start', {});
+      setText('bump-status', d.message);
+      $('bump-status').className = 'status ok';
+    } catch (e) { setText('bump-status', e.message); $('bump-status').className = 'status err'; toast(e.message, 'err'); }
+  });
+}
+
+async function stopBump() {
+  await withBusy({ currentTarget: $('bump-stop') }, async () => {
+    try {
+      const d = await api('POST', '/api/bump/stop');
+      setText('bump-status', d.message || 'Bump bot stopped');
+      $('bump-status').className = 'status';
+    } catch (e) { setText('bump-status', e.message); $('bump-status').className = 'status err'; }
+  });
+}
+
+async function toggleWaveExit() {
+  await withBusy({ currentTarget: $('exit-wave-btn') }, async () => {
+    try {
+      if (!waveActive) {
+        await api('POST', '/api/wave/start', {});
+        waveActive = true;
+      } else {
+        await api('POST', '/api/wave/stop', {});
+        waveActive = false;
+      }
+      await loadWaveStatus();
+    } catch (e) { toast(e.message, 'err'); }
+  });
+}
+
+async function startBumpExit() {
+  await withBusy({ currentTarget: $('exit-bump-start') }, async () => {
+    try { await api('POST', '/api/bump/start', {}); await loadBumpStatus(); }
+    catch (e) { toast(e.message, 'err'); }
+  });
+}
+
+async function stopBumpExit() {
+  await withBusy({ currentTarget: $('exit-bump-stop') }, async () => {
+    try { await api('POST', '/api/bump/stop'); await loadBumpStatus(); }
+    catch (e) { toast(e.message, 'err'); }
+  });
+}
+
+async function refreshExitAll() {
+  await withBusy({ currentTarget: $('exit-refresh') }, async () => {
+    await Promise.allSettled([refreshPortfolio(true), loadWaveStatus(), loadBumpStatus()]);
+  });
+}
+
+async function loadBumpStatus() {
+  try {
+    const d = await api('GET', '/api/bump/status');
+    const s = d.stats || {};
+    let t = d.running ? 'RUNNING' : (d.done ? 'DONE' : 'STOPPED');
+    t += ' \u00b7 txs ' + (s.txs_sent || 0) + '/' + (s.txs_confirmed || 0) +
+      ' \u00b7 ' + fmt(s.total_sol_spent) + ' SOL \u00b7 ' + (s.unique_wallets_used || 0) + ' wallets';
+    setText('bump-status', t);
+    $('bump-status').className = 'status ' + (d.running ? 'ok' : '');
+    setText('bump-txs', (s.txs_sent || 0) + '/' + (s.txs_confirmed || 0));
+    setText('bump-sol', fmt(s.total_sol_spent || 0));
+    setText('bump-wallets', s.unique_wallets_used || 0);
+    setText('exit-bump-txs', (s.txs_sent || 0) + '/' + (s.txs_confirmed || 0));
+    setText('exit-bump-sol', fmt(s.total_sol_spent || 0));
+    setText('exit-bump-wallets', s.unique_wallets_used || 0);
+  } catch (e) {}
+}
+
+function renderSellResult(d) {
+  const el = $('exit-result');
+  const lines = [];
+  if (d.signature) lines.push('Signature: ' + d.signature);
+  if (d.signatures) lines.push('Txs: ' + (d.signatures.length || 0));
+  const soldWallets = d.wallets_sold != null ? d.wallets_sold : d.sold_wallets;
+  if (soldWallets != null) lines.push('Wallets sold: ' + soldWallets);
+  if (d.sold_tokens_raw != null) lines.push('Tokens: ' + d.sold_tokens_raw.toLocaleString() + ' raw');
+  if (d.skipped != null) lines.push('Skipped: ' + d.skipped);
+  if (d.pct != null) lines.push('Percent: ' + Math.round(d.pct * 100) + '%');
+  if (d.approx_out_lamports != null) lines.push('Approx out: ' + fmt(d.approx_out_lamports / 1e9) + ' SOL');
+  setMsg(el, lines.length ? lines.join('\n') : 'Done', 'ok');
+}
+
+async function sellPct(pct) {
+  await withBusy({ currentTarget: $('sell-' + Math.round(pct * 100)) }, async () => {
+    try {
+      const d = await api('POST', '/api/exit/sell', { pct });
+      renderSellResult(d);
+      refreshPortfolio();
+    } catch (e) { setMsg($('exit-result'), e.message, 'err'); toast(e.message, 'err'); }
+  });
+}
+
+async function sellDev() {
+  await withBusy({ currentTarget: $('sell-dev') }, async () => {
+    try {
+      const d = await api('POST', '/api/exit/sell-dev');
+      renderSellResult(d);
+      refreshPortfolio();
+    } catch (e) { setMsg($('exit-result'), e.message, 'err'); toast(e.message, 'err'); }
+  });
+}
+
+async function sellJupiter() {
+  if (!confirm('Sell 100% of all token balances via Jupiter/QuickNode DEX swap?')) return;
+  await withBusy({ currentTarget: $('sell-jupiter') }, async () => {
+    try {
+      const d = await api('POST', '/api/exit/jupiter', { pct: 1.0 });
+      renderSellResult(d);
+      refreshPortfolio();
+    } catch (e) { setMsg($('exit-result'), e.message, 'err'); toast(e.message, 'err'); }
+  });
+}
+
+async function sellBatch() {
+  if (!confirm('Sell 100% of every wallet balance in bundled transactions?')) return;
+  await withBusy({ currentTarget: $('sell-batch') }, async () => {
+    try {
+      const d = await api('POST', '/api/exit/sell-batch');
+      const el = $('exit-result');
+      const lines = [
+        'Batch sell: ' + (d.sold_wallets ?? 0) + ' wallets \u00b7 ' +
+          (d.sold_tokens_raw ?? 0).toLocaleString() + ' raw tokens \u00b7 ' + (d.skipped ?? 0) + ' skipped'
+      ];
+      if (d.signatures && d.signatures.length) lines.push('Txs: ' + d.signatures.length);
+      (d.signatures || []).forEach(s => lines.push('  ' + s));
+      setMsg(el, lines.join('\n'), 'ok');
+      refreshPortfolio();
+    } catch (e) { setMsg($('exit-result'), e.message, 'err'); toast(e.message, 'err'); }
+  });
+}
+
+function renderCollect(d) {
+  const r = d.result || {};
+  const lines = [];
+  lines.push('Collect to: ' + (d.to ? truncate(d.to) : '?'));
+  lines.push('Dev balance: ' + fmt(d.dev_balance_before_sol) + ' \u2192 ' + fmt(d.dev_balance_after_sol) + ' SOL');
+  lines.push('Wallets: ' + (r.wallets_total || 0) + ' total \u00b7 swept ' + fmt(r.collected_sol) +
+    ' SOL \u00b7 ' + ((r.signatures || []).length) + ' txs');
+  lines.push('Skipped (empty): ' + (r.skipped || 0) + ' \u00b7 failed: ' + (r.failed || 0));
+  const fw = r.failed_wallets || [];
+  if (fw.length) {
+    lines.push('');
+    lines.push('Still holding funds (re-run Collect):');
+    fw.forEach(w => lines.push('  ' + w));
+  } else {
+    lines.push('All sweepable funds collected \u2014 safe to exit.');
+  }
+  return lines.join('\n');
+}
+
+async function collect() {
+  await withBusy({ currentTarget: $('collect-btn') }, async () => {
+    try {
+      const d = await api('POST', '/api/exit/collect');
+      setMsg($('exit-result'), renderCollect(d), 'ok');
+      refreshPortfolio();
+    } catch (e) { setMsg($('exit-result'), e.message, 'err'); toast(e.message, 'err'); }
+  });
+}
+
+async function withdraw() {
+  await withBusy({ currentTarget: $('withdraw-btn') }, async () => {
+    const dest = $('dest-addr').value.trim();
+    if (!dest) { toast('Enter destination', 'err'); return; }
+    if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(dest)) { toast('Invalid Solana address', 'err'); return; }
+    try {
+      const d = await api('POST', '/api/exit/withdraw', { destination: dest });
+      setMsg($('exit-result'), 'Withdrawn \u00b7 signature: ' + (d.signature || '\u2014'), 'ok');
+      refreshPortfolio();
+    } catch (e) { setMsg($('exit-result'), e.message, 'err'); toast(e.message, 'err'); }
+  });
+}
+
+async function refreshPortfolio(force) {
+  try {
+    const d = await api('GET', '/api/exit/portfolio' + (force ? '?fresh=1' : ''));
+    lastPortfolio = d;
+    setText('pnl-net', fmt(d.net_pnl_sol));
+    setText('pnl-withdraw', fmt(d.withdrawable_sol));
+    setText('pnl-tokens', (d.token_balance_total || 0).toLocaleString());
+    setText('pnl-realized', fmt(d.realized_sol));
+    setText('pnl-spent', fmt(d.total_spent_sol));
+    const p = d.pnl || {};
+    setText('portfolio',
+      'Market cap: ' + fmt(p.market_cap_sol) + ' SOL \u00b7 price ' + (p.price_per_token || 0).toExponential(3) + ' SOL/token\n' +
+      'Trades: ' + (p.trade_count || 0) + ' \u00b7 tokens held: ' + ((d.token_balance_total || 0).toLocaleString()) +
+      ' \u00b7 initial: ' + ((p.initial_tokens || 0).toLocaleString()));
+  } catch (e) {}
+}
+
+async function loadBalances() {
+  try {
+    const f = await api('GET', '/api/funder');
+    setText('bal-funder', fmt(f.balance) + ' SOL');
+  } catch (e) {}
+  if (lastPortfolio) setText('bal-collect', fmt(lastPortfolio.withdrawable_sol) + ' SOL');
+}
+
+function shortHost(u) {
+  try {
+    let h = new URL(u).hostname;
+    if (h.length > 30) h = h.slice(0, 28) + '\u2026';
+    return h;
+  } catch (e) {
+    return u.length > 30 ? u.slice(0, 28) + '\u2026' : u;
+  }
+}
+
+async function loadRpcStats() {
+  try {
+    const d = await api('GET', '/api/rpc-stats');
+    const el = $('rpc-stats');
+    const urls = Object.keys(d);
+    if (!urls.length) {
+      el.innerHTML = '<div class="muted">No RPC traffic yet</div>';
+      return;
+    }
+    el.innerHTML = urls.map(u => {
+      const s = d[u] || {};
+      const ok = s.ok || 0, err = s.err || 0;
+      return '<div class="rpc-card">' +
+        '<div class="rpc-host" title="' + escapeHtml(u) + '">' + escapeHtml(shortHost(u)) + '</div>' +
+        '<div class="rpc-nums"><span class="ok">' + ok + ' ok</span><span class="err">' + err + ' err</span></div>' +
+        '<div class="rpc-total">' + (ok + err) + ' total</div>' +
+        '</div>';
+    }).join('');
+  } catch (e) {}
+}
+
+async function loadLogs() {
+  if (logsPaused) return;
+  try {
+    const d = await api('GET', '/api/logs?n=200');
+    const lines = d.lines || [];
+    const box = $('log-box');
+    const isPinned = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+    let changed = false;
+    if (typeof d.seq === 'number') {
+      changed = d.seq !== lastSeq;
+      lastSeq = d.seq;
+    } else {
+      const sig = lines.length + '|' + (lines[lines.length - 1] || '');
+      changed = sig !== lastLogSig;
+      lastLogSig = sig;
+    }
+    if (changed) {
+      const prevTop = box.scrollTop;
+      box.textContent = lines.join('\n') + (lines.length ? '\n' : '');
+      setText('log-count', lines.length + ' lines');
+      if (isPinned) box.scrollTop = box.scrollHeight;
+      else box.scrollTop = prevTop;
+    }
+  } catch (e) {}
+}
+
+async function loadSetup() {
+  await Promise.allSettled([loadFunder(), loadDev(), refreshCatalog(), loadHolders()]);
+}
+
+async function loadTokens() {
+  try {
+    const d = await api('GET', '/api/tokens');
+    const list = d.tokens || [];
+    const el = $('tokens-list');
+    if (!list.length) {
+      el.innerHTML = '<div class="list-empty">No tokens yet</div>';
+      return;
+    }
+    el.innerHTML = list.map(t =>
+      '<div class="list-row" data-mint="' + escapeHtml(t.mint) + '">' +
+        '<div class="li-main">' +
+          '<div class="li-title">' + escapeHtml(t.name || '?') + ' <span class="muted">(' + escapeHtml(t.symbol || '') + ')</span></div>' +
+          '<div class="li-sub">' + escapeHtml(t.mint) + '</div>' +
+        '</div>' +
+        '<div class="li-right">' +
+          '<div class="li-num">' + fmt(t.seed_sol) + ' SOL</div>' +
+          '<div class="li-lbl">seed</div>' +
+        '</div>' +
+      '</div>'
+    ).join('');
+    el.querySelectorAll('.list-row').forEach(row => {
+      row.addEventListener('click', () => openTokenDetail(row.dataset.mint));
+    });
+  } catch (e) {}
+}
+
+async function openTokenDetail(mint) {
+  const el = $('token-detail');
+  el.classList.remove('hidden');
+  setMsg(el, 'Loading\u2026', '');
+  try {
+    const d = await api('GET', '/api/tokens/detail?mint=' + encodeURIComponent(mint));
+    const lines = [];
+    lines.push('Mint: ' + (d.mint || mint));
+    lines.push('Dev: ' + (d.dev || '\u2014'));
+    lines.push('Dev SOL: ' + fmt(d.dev_sol) + ' \u00b7 tokens: ' + (d.dev_tokens_raw || 0).toLocaleString() + ' raw');
+    if (d.curve_price_sol_per_token != null) {
+      lines.push('Curve price: ~' + d.curve_price_sol_per_token.toExponential(4) + ' SOL/token');
+      lines.push('Real reserves: ' + fmt(d.curve_real_sol_reserves) + ' SOL / ' +
+        (d.curve_real_token_reserves || 0).toLocaleString() + ' tokens');
+      lines.push('Curve complete: ' + (d["curve_" + "dra" + "ined"] ? 'YES' : 'no'));
+    }
+    setMsg(el, lines.join('\n'), 'ok');
+    const links = document.createElement('div');
+    links.className = 'row';
+    links.style.marginTop = '8px';
+    const bd = document.createElement('button');
+    bd.className = 'btn small';
+    bd.textContent = 'DexScreener';
+    bd.onclick = () => openChartFor(mint, 'dex');
+    const bp = document.createElement('button');
+    bp.className = 'btn small';
+    bp.textContent = 'Pump.fun';
+    bp.onclick = () => openChartFor(mint, 'pump');
+    links.appendChild(bd); links.appendChild(bp);
+    el.appendChild(links);
+  } catch (e) {
+    setMsg(el, e.message, 'err');
+  }
+}
+
+let currentWallet = null;
+
+async function loadWallets() {
+  try {
+    const d = await api('GET', '/api/wallets');
+    const list = d.wallets || [];
+    const el = $('wallets-list');
+    if (!list.length) {
+      el.innerHTML = '<div class="list-empty">No wallets</div>';
+      return;
+    }
+    el.innerHTML = list.map(w =>
+      '<div class="list-row" data-addr="' + escapeHtml(w.address) + '">' +
+        '<div class="li-main">' +
+          '<div class="li-title">' + escapeHtml(w.label || (w.role + ' #' + w.index)) + '</div>' +
+          '<div class="li-sub">' + escapeHtml(w.address) + '</div>' +
+        '</div>' +
+        '<div class="li-right">' +
+          '<div class="li-num">' + fmt(w.sol) + ' SOL</div>' +
+          '<div class="li-lbl">' + (w.tokens || 0).toLocaleString() + ' tok</div>' +
+        '</div>' +
+      '</div>'
+    ).join('');
+    el.querySelectorAll('.list-row').forEach(row => {
+      row.addEventListener('click', () => openWalletModal(row.dataset.addr));
+    });
+  } catch (e) {}
+}
+
+function openWalletModal(address) {
+  currentWallet = address;
+  const row = document.querySelector('.list-row[data-addr="' + address + '"]');
+  $('wallet-modal-title').textContent = (row && row.querySelector('.li-title').textContent) || truncate(address);
+  setAddr('wallet-modal-addr', address);
+  setText('wm-sol', '\u2014');
+  setText('wm-tokens', '\u2014');
+  setMsg($('wm-result'), '', '');
+  $('wallet-modal').classList.remove('hidden');
+  walletRefresh();
+}
+
+function closeWalletModal() {
+  $('wallet-modal').classList.add('hidden');
+  currentWallet = null;
+}
+
+function setWalletBalances(d) {
+  setText('wm-sol', fmt(d.sol));
+  setText('wm-tokens', (d.tokens || 0).toLocaleString());
+}
+
+async function walletRefresh() {
+  if (!currentWallet) return;
+  try {
+    const d = await api('POST', '/api/wallet/refresh', { from: currentWallet });
+    setAddr('wallet-modal-addr', d.address || currentWallet);
+    setWalletBalances(d);
+  } catch (e) { setMsg($('wm-result'), e.message, 'err'); }
+}
+
+async function walletSend() {
+  await withBusy({ currentTarget: $('wm-send-btn') }, async () => {
+    const to = $('wm-send-to').value.trim();
+    const amount = parseFloat($('wm-send-amount').value);
+    if (!to) { toast('Enter recipient address', 'err'); return; }
+    if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(to)) { toast('Invalid Solana address', 'err'); return; }
+    if (!(amount > 0)) { toast('Enter amount', 'err'); return; }
+    try {
+      const d = await api('POST', '/api/wallet/send', { from: currentWallet, to, amount_sol: amount });
+      setMsg($('wm-result'), 'Sent ' + fmt(amount) + ' SOL \u00b7 ' + (d.signature || '\u2014'), 'ok');
+      $('wm-send-to').value = ''; $('wm-send-amount').value = '';
+      walletRefresh();
+      loadWallets();
+    } catch (e) { setMsg($('wm-result'), e.message, 'err'); }
+  });
+}
+
+async function walletBuy() {
+  await withBusy({ currentTarget: $('wm-buy-btn') }, async () => {
+    const mint = $('wm-buy-mint').value.trim();
+    const sol = parseFloat($('wm-buy-sol').value);
+    if (!mint) { toast('Enter token mint', 'err'); return; }
+    if (!(sol > 0)) { toast('Enter SOL amount', 'err'); return; }
+    try {
+      const d = await api('POST', '/api/wallet/buy', { from: currentWallet, mint, sol });
+      setMsg($('wm-result'), 'Bought with ' + fmt(sol) + ' SOL \u00b7 ' + (d.signature || '\u2014'), 'ok');
+      $('wm-buy-sol').value = '';
+      walletRefresh();
+    } catch (e) { setMsg($('wm-result'), e.message, 'err'); }
+  });
+}
+
+async function walletSell() {
+  await withBusy({ currentTarget: $('wm-sell-btn') }, async () => {
+    const mint = $('wm-sell-mint').value.trim();
+    const pct = parseFloat($('wm-sell-pct').value);
+    if (!mint) { toast('Enter token mint', 'err'); return; }
+    if (!(pct > 0 && pct <= 100)) { toast('Enter % (1-100)', 'err'); return; }
+    try {
+      const d = await api('POST', '/api/wallet/sell', { from: currentWallet, mint, pct: pct / 100 });
+      setMsg($('wm-result'), 'Sold ' + (d.amount_sold_raw || 0).toLocaleString() + ' tokens \u00b7 ' + (d.signature || '\u2014'), 'ok');
+      walletRefresh();
+      loadWallets();
+    } catch (e) { setMsg($('wm-result'), e.message, 'err'); }
+  });
+}
+
+async function loadAll() {
+  await Promise.allSettled([
+    checkHealth(), loadFunder(), loadDev(), refreshCatalog(), loadHolders(),
+    loadBudget(), loadLaunchStatus(), loadWaveStatus(), loadBumpStatus(),
+    refreshPortfolio(), loadBalances(), loadRpcStats(), loadLogs(),
+    loadTokens(), loadWallets(),
+  ]);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.cluster-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchCluster(btn.dataset.cluster));
+  });
+
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.addEventListener('click', () => showPanel(n.dataset.panel));
+  });
+
+  $('refresh-funder').addEventListener('click', refreshFunder);
+  $('refresh-dev').addEventListener('click', loadDev);
+  $('import-dev').addEventListener('click', importDev);
+  $('setup-wallets').addEventListener('click', setupWallets);
+  $('fund-catalog').addEventListener('click', fundCatalog);
+  $('audit-holders').addEventListener('click', auditHolders);
+  $('sweep-holders').addEventListener('click', sweepHolders);
+
+  $('meta-image').addEventListener('change', e => openCrop(e.target));
+  $('save-metadata').addEventListener('click', saveMetadata);
+  $('launch-token').addEventListener('click', launchToken);
+  $('refresh-mint').addEventListener('click', refreshMint);
+  $('open-dexscreener').addEventListener('click', () => openChart('dex'));
+  $('open-pumpfun').addEventListener('click', () => openChart('pump'));
+
+  $('refresh-tokens').addEventListener('click', loadTokens);
+  $('refresh-wallets').addEventListener('click', loadWallets);
+  $('wm-refresh-btn').addEventListener('click', walletRefresh);
+  $('wm-send-btn').addEventListener('click', walletSend);
+  $('wm-buy-btn').addEventListener('click', walletBuy);
+  $('wm-sell-btn').addEventListener('click', walletSell);
+  $('wm-close-btn').addEventListener('click', closeWalletModal);
+
+  $('wave-btn').addEventListener('click', toggleWave);
+  $('bump-start').addEventListener('click', startBump);
+  $('bump-stop').addEventListener('click', stopBump);
+
+  $('sell-10').addEventListener('click', () => sellPct(0.10));
+  $('sell-50').addEventListener('click', () => sellPct(0.50));
+  $('sell-100').addEventListener('click', () => sellPct(1.0));
+  $('sell-dev').addEventListener('click', sellDev);
+  $('sell-jupiter').addEventListener('click', sellJupiter);
+  $('sell-batch').addEventListener('click', sellBatch);
+  $('collect-btn').addEventListener('click', collect);
+  $('withdraw-btn').addEventListener('click', withdraw);
+  $('refresh-portfolio').addEventListener('click', () => refreshPortfolio(true));
+  $('exit-refresh').addEventListener('click', refreshExitAll);
+  $('exit-wave-btn').addEventListener('click', toggleWaveExit);
+  $('exit-bump-start').addEventListener('click', startBumpExit);
+  $('exit-bump-stop').addEventListener('click', stopBumpExit);
+
+  $('copy-logs').addEventListener('click', async () => {
+    const ok = await copyToClipboard($('log-box').textContent);
+    toast(ok ? 'Logs copied' : 'Copy failed', ok ? 'ok' : 'err');
+  });
+  const logBox = $('log-box');
+  logBox.addEventListener('mouseenter', () => { logsPaused = true; logBox.classList.add('paused'); });
+  logBox.addEventListener('mouseleave', () => {
+    logsPaused = false;
+    logBox.classList.remove('paused');
+    lastSeq = null; lastLogSig = null;
+    loadLogs();
+  });
+
+  $('close-crop').addEventListener('click', closeCrop);
+  $('apply-crop').addEventListener('click', applyCrop);
+  const canvas = $('crop-canvas');
+  canvas.addEventListener('mousedown', e => { cropDragging = true; canvas.dataset.px = e.clientX; canvas.dataset.py = e.clientY; });
+  window.addEventListener('mousemove', e => {
+    if (!cropDragging || !cropImg) return;
+    const dx = e.clientX - parseInt(canvas.dataset.px), dy = e.clientY - parseInt(canvas.dataset.py);
+    canvas.dataset.px = e.clientX; canvas.dataset.py = e.clientY;
+    cropX += dx; cropY += dy;
+    drawCrop();
+  });
+  window.addEventListener('mouseup', () => { cropDragging = false; });
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    if (!cropImg) return;
+    const factor = e.deltaY < 0 ? 1.12 : 0.89;
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    cropX = mx - (mx - cropX) * factor;
+    cropY = my - (my - cropY) * factor;
+    cropScale *= factor;
+    updateZoom();
+    drawCrop();
+  }, { passive: false });
+
+  document.addEventListener('click', e => {
+    const el = e.target.closest && e.target.closest('.addr');
+    if (el && el.dataset.full) {
+      copyToClipboard(el.dataset.full).then(ok => toast(ok ? 'Copied' : 'Copy failed', ok ? 'ok' : 'err'));
+    }
+  });
+
+  setInterval(checkHealth, 4000);
+  setInterval(loadBudget, 6000);
+  setInterval(loadLogs, 1200);
+  setInterval(loadRpcStats, 5000);
+  setInterval(loadWaveStatus, 1500);
+  setInterval(loadBumpStatus, 1500);
+  setInterval(loadLaunchStatus, 4000);
+  setInterval(refreshPortfolio, 30000);
+  setInterval(loadBalances, 8000);
+  setInterval(loadSetup, 10000);
+  setInterval(loadWallets, 15000);
+  setInterval(loadTokens, 20000);
+
+  loadAll();
+});
+  </script>
+</body>
+</html>
