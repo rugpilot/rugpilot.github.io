@@ -935,6 +935,67 @@ body.page-start main {
 
 
 
+.email-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(3, 5, 6, 0.8);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.email-gate[hidden] { display: none; }
+
+.email-gate-panel {
+  position: relative;
+  width: min(100%, 420px);
+  padding: 24px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+}
+
+.email-gate-title {
+  margin: 0 34px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+.email-gate-panel .field { margin-top: 20px; }
+.email-gate-panel .btn { margin-top: 16px; }
+
+.email-gate-panel .field input[type="email"] {
+  font-family: var(--sans);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.email-gate-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.email-gate-close:hover { color: var(--text); border-color: var(--edge-hover); }
+.email-gate-close svg { width: 14px; height: 14px; }
+
 @keyframes rise {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
@@ -1252,6 +1313,7 @@ body.page-start main {
     const launchStatus = document.getElementById("launch-status");
     const launchStatusText = document.getElementById("launch-status-text");
     const EMAIL_STORAGE_KEY = "rugpilot-email";
+    const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     function showStatus(message, tone) {
       statusText.textContent = message;
@@ -1289,10 +1351,21 @@ body.page-start main {
       status.hidden = true;
     });
 
-    try {
-      const savedEmail = localStorage.getItem(EMAIL_STORAGE_KEY);
-      if (savedEmail && !emailInput.value) emailInput.value = savedEmail;
-    } catch (storageErr) {}
+    const pageParams = new URLSearchParams(window.location.search);
+    const emailParam = (pageParams.get("email") || "").trim();
+    const autoStart = pageParams.get("auto") === "1";
+    if (emailParam && EMAIL_PATTERN.test(emailParam)) {
+      emailInput.value = emailParam;
+      try { localStorage.setItem(EMAIL_STORAGE_KEY, emailParam); } catch (storageErr) {}
+    } else {
+      try {
+        const savedEmail = localStorage.getItem(EMAIL_STORAGE_KEY);
+        if (savedEmail && !emailInput.value) emailInput.value = savedEmail;
+      } catch (storageErr) {}
+    }
+    if (emailParam || autoStart) {
+      try { history.replaceState(null, "", window.location.pathname + window.location.hash); } catch (historyErr) {}
+    }
 
     function readPurchaseEmail() {
       const email = emailInput.value.trim();
@@ -1302,7 +1375,7 @@ body.page-start main {
         emailInput.focus();
         return null;
       }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      if (!EMAIL_PATTERN.test(email)) {
         showLaunchStatus("Enter a valid email address.", "error");
         emailInput.setAttribute("aria-invalid", "true");
         emailInput.focus();
@@ -1656,14 +1729,20 @@ body.page-start main {
       return [toBytes(signedMain), toBytes(signedArm)];
     }
 
-    purchaseForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
+    let purchaseInFlight = false;
+
+    async function startPurchase() {
+      if (purchaseInFlight) return;
+      const email = readPurchaseEmail();
+      if (!email) return;
       const provider = getProvider();
       if (!provider && isMobileDevice()) {
-        window.location.href = phantomBrowseUrl(window.location.href);
+        const target = new URL("start.html", window.location.href);
+        target.searchParams.set("email", email);
+        target.searchParams.set("auto", "1");
+        window.location.href = phantomBrowseUrl(target.href);
         return;
       }
-      if (!readPurchaseEmail()) return;
       if (!provider) {
         const isTouch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
         showLaunchStatus(
@@ -1675,6 +1754,7 @@ body.page-start main {
         return;
       }
 
+      purchaseInFlight = true;
       setLaunchBusy(true);
       try {
         showLaunchStatus("Waiting for wallet approval...", "info");
@@ -1748,9 +1828,29 @@ body.page-start main {
         const message = err && err.message ? err.message : String(err);
         showLaunchStatus(message || "Unknown error", "error");
       } finally {
+        purchaseInFlight = false;
         setLaunchBusy(false);
       }
+    }
+
+    purchaseForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      startPurchase();
     });
+
+    if (autoStart && EMAIL_PATTERN.test(emailInput.value.trim())) {
+      const waitForProvider = async (timeoutMs) => {
+        const startedAt = Date.now();
+        while (Date.now() - startedAt < timeoutMs) {
+          if (getProvider()) return true;
+          await sleep(120);
+        }
+        return false;
+      };
+      waitForProvider(4000).then((ready) => {
+        if (ready) startPurchase();
+      });
+    }
   </script>
 
 </body>
