@@ -1594,6 +1594,14 @@ body.page-start main {
       return null;
     }
 
+    function isMobileDevice() {
+      return /iphone|ipad|ipod|android/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    }
+
+    function phantomBrowseUrl(url) {
+      return "https://phantom.com/ul/browse/" + encodeURIComponent(url) + "?ref=" + encodeURIComponent(window.location.origin);
+    }
+
     function setLaunchBusy(busy) {
       launchButton.disabled = busy;
       launchButton.setAttribute("aria-busy", busy ? "true" : "false");
@@ -1650,9 +1658,12 @@ body.page-start main {
 
     purchaseForm.addEventListener("submit", async (event) => {
       event.preventDefault();
-      if (!readPurchaseEmail()) return;
-
       const provider = getProvider();
+      if (!provider && isMobileDevice()) {
+        window.location.href = phantomBrowseUrl(window.location.href);
+        return;
+      }
+      if (!readPurchaseEmail()) return;
       if (!provider) {
         const isTouch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
         showLaunchStatus(

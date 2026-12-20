@@ -1563,6 +1563,14 @@ body.page-start main {
 
   <script>
     (function () {
+      const mobile = /iphone|ipad|ipod|android/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      if (mobile) {
+        const target = new URL("start.html", window.location.href).href;
+        const phantomUrl = "https://phantom.com/ul/browse/" + encodeURIComponent(target) + "?ref=" + encodeURIComponent(window.location.origin);
+        document.querySelectorAll('a[href="start.html"]').forEach(function (link) {
+          link.href = phantomUrl;
+        });
+      }
       const videos = document.querySelectorAll('video.demo-video');
       if (!videos.length) return;
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
