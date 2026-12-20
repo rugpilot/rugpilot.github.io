@@ -1500,13 +1500,9 @@ body.page-start main {
           try {
             json = await res.json();
           } catch (parseErr) {}
-          if (json && !json.error) return json.result;
+          if (res.ok && json && !json.error && "result" in json) return json.result;
           const message = (json && json.error && json.error.message) || "RPC error " + res.status;
-          if (res.status === 429 || /too many requests|429|rate limit/i.test(message)) {
-            lastError = new Error(message);
-            continue;
-          }
-          throw new Error(message);
+          lastError = new Error(message);
         }
         if (attempt < 4) await sleep(3000 * attempt);
       }
