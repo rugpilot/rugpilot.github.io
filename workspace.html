@@ -2,10 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Rug Pilot Workspace</title>
   <meta name="description" content="Rug Pilot workspace for launching and managing Solana tokens.">
   <meta name="theme-color" content="#06080a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Rug Pilot">
+  <meta name="mobile-web-app-capable" content="yes">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -13,16 +17,39 @@
   <script>
 (function () {
   var key = "RUGP-8K3M-7X2P-9T4V";
-  var saved = "";
-  try { saved = localStorage.getItem("rugpilot-license") || ""; } catch (e) {}
-  if (!saved) { try { saved = sessionStorage.getItem("rugpilot-license") || ""; } catch (e) {} }
-  if (!saved && window.name === "rugpilot-workspace") saved = key;
-  var normalized = String(saved).toUpperCase().replace(/[^A-Z0-9]/g, "");
-  if (normalized !== key.replace(/-/g, "")) {
-    try { localStorage.removeItem("rugpilot-license"); } catch (e) {}
-    try { sessionStorage.removeItem("rugpilot-license"); } catch (e) {}
+  var savedKey = "";
+  var savedToken = "";
+  var urlToken = "";
+  try {
+    savedKey = sessionStorage.getItem("rugpilot-license") || "";
+    savedToken = sessionStorage.getItem("rugpilot-unlock-token") || "";
+  } catch (e) {}
+  try {
+    urlToken = new URLSearchParams(window.location.search).get("unlock") || "";
+  } catch (e) {}
+  var normalized = String(savedKey).toUpperCase().replace(/[^A-Z0-9]/g, "");
+  var valid = normalized === key.replace(/-/g, "") && savedToken.length > 0;
+  if (urlToken) {
+    if (!valid || urlToken !== savedToken) {
+      try {
+        sessionStorage.removeItem("rugpilot-license");
+        sessionStorage.removeItem("rugpilot-unlock-token");
+      } catch (e) {}
+      window.location.replace("start.html");
+      return;
+    }
+    try {
+      window.history.replaceState({}, "", window.location.pathname + window.location.hash);
+    } catch (e) {}
+  } else if (!valid) {
+    try {
+      sessionStorage.removeItem("rugpilot-license");
+      sessionStorage.removeItem("rugpilot-unlock-token");
+    } catch (e) {}
     window.location.replace("start.html");
+    return;
   }
+  try { localStorage.removeItem("rugpilot-license"); } catch (e) {}
 })();
   </script>
   <style>
@@ -55,416 +82,426 @@
   --warn-edge: rgba(240, 208, 140, 0.42);
   --radius: 16px;
   --radius-sm: 10px;
-  --mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
-  --sans: "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
-
 html, body { height: 100%; }
-
 html {
-  scrollbar-color: var(--scroll) var(--bg);
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
   scrollbar-width: thin;
+  scrollbar-color: var(--scroll) transparent;
 }
-
-::-webkit-scrollbar { width: 11px; height: 11px; }
-::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  border: 3px solid var(--bg);
-  border-radius: 99px;
   background: var(--scroll);
+  border-radius: 99px;
+  border: 3px solid transparent;
+  background-clip: content-box;
 }
-::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
-
+::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); background-clip: content-box; }
 body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--sans);
   font-size: 14px;
   line-height: 1.5;
-  background: var(--bg);
-  color: var(--text);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  overscroll-behavior-y: none;
 }
-
-::selection { background: var(--accent); color: var(--accent-ink); }
-
-button, input, select, textarea { font: inherit; }
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 4px;
+::selection { background: var(--accent-ring); color: var(--text); }
+button, a, input, select, textarea {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
+button { font-family: inherit; }
 
 .topbar {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 12px 20px;
+  gap: 20px;
+  padding: 14px 24px;
   background: var(--bg);
   border-bottom: 1px solid var(--line);
   flex-wrap: wrap;
   flex-shrink: 0;
 }
-
 .brand {
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--text);
-  font-size: 13px;
-  white-space: nowrap;
   display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
+  align-items: center;
+  gap: 9px;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  color: var(--text);
+  white-space: nowrap;
 }
-
-.brand .version {
-  color: var(--faint);
+.brand-mark { display: block; width: 24px; height: 24px; flex: none; }
+.brand-name { display: inline-flex; align-items: baseline; gap: 4px; }
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0;
-  font-size: 11px;
-}
-
-.cluster-switch {
-  display: flex;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  background: var(--field-bg);
-}
-
-.cluster-btn {
-  background: transparent;
-  border: none;
-  color: var(--muted);
-  padding: 7px 14px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s;
-}
-
-.cluster-btn.active { background: var(--accent); color: var(--accent-ink); }
-.cluster-btn:hover:not(.active) { color: var(--text); background: var(--wash); }
-
-.status-pill {
-  padding: 6px 11px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--line);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
   white-space: nowrap;
-  background: var(--panel);
-  color: var(--muted);
 }
-
-.status-pill.online {
-  background: var(--accent-soft);
-  border-color: var(--accent-edge);
-  color: var(--accent);
+.status-pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--faint);
+  flex: none;
 }
+.status-pill.online { color: var(--muted); }
+.status-pill.online::before { background: var(--accent); }
+.status-pill.offline { color: var(--red); }
+.status-pill.offline::before { background: var(--red); }
 
-.status-pill.offline {
-  background: rgba(255, 155, 155, 0.08);
-  border-color: var(--red-edge);
-  color: var(--red);
-}
-
-.balance-chips { display: flex; gap: 8px; flex-wrap: wrap; }
-.budget-chips { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
-
+.balance-chips { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.budget-chips { margin-left: auto; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
 .chip {
-  background: var(--panel);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  padding: 6px 12px;
-  font-size: 11px;
-  color: var(--muted);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 12px;
+  color: var(--faint);
   white-space: nowrap;
 }
-
-.chip b { color: var(--accent); font-weight: 600; font-family: var(--mono); }
-
-.balance-chips .chip {
-  background: var(--accent-soft);
-  border-color: var(--accent-edge);
+.chip b {
+  color: var(--text);
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
-
-.balance-chips .chip b { color: var(--accent); }
-
+.balance-chips .chip + .chip {
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
+}
 .chip.budget {
-  border-radius: var(--radius-sm);
-  padding: 5px 12px 7px;
-  min-width: 132px;
+  display: block;
+  min-width: 128px;
+  padding: 0;
+  border: 0;
+  background: none;
 }
-
-.chip-row { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; }
-.chip-lbl { font-size: 10px; color: var(--muted); }
+.chip-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.chip-lbl { font-size: 11px; color: var(--faint); }
+.chip-row b { font-size: 11.5px; }
 .bar {
-  height: 3px;
+  height: 2px;
+  margin-top: 6px;
+  border-radius: 99px;
   background: var(--line-strong);
-  border-radius: 2px;
-  margin-top: 5px;
   overflow: hidden;
 }
 .bar-fill {
-  height: 100%;
   width: 0;
-  background: var(--accent);
-  border-radius: 2px;
-  transition: width 0.3s var(--ease);
+  height: 100%;
+  border-radius: 99px;
+  background: var(--muted);
 }
 
 .app { display: flex; flex: 1; min-height: 0; }
-
 .sidebar {
-  width: 184px;
-  border-right: 1px solid var(--line);
-  background: var(--bg-elev);
-  padding: 16px 10px;
+  width: 240px;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  padding: 20px 12px;
+  background: var(--bg-elev);
+  border-right: 1px solid var(--line);
   overflow-y: auto;
-  flex-shrink: 0;
 }
-
 .nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 12px;
   background: transparent;
-  border: none;
-  border-left: 2px solid transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
   color: var(--muted);
-  padding: 10px 13px;
   font-size: 13px;
   font-weight: 500;
   text-align: left;
   cursor: pointer;
-  border-radius: var(--radius-sm);
-  transition: color 0.2s, background 0.2s, border-color 0.2s;
+  transition: color 0.18s ease, background 0.18s ease;
 }
-
 .nav-item:hover { color: var(--text); background: var(--wash); }
 .nav-item.active {
   color: var(--text);
-  background: var(--accent-soft);
-  border-left-color: var(--accent);
-  font-weight: 600;
+  background: rgba(224, 236, 241, 0.06);
+  font-weight: 500;
 }
+.nav-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  stroke-width: 1.6;
+  color: currentColor;
+  opacity: 0.75;
+}
+.nav-item:hover .nav-icon { opacity: 1; }
+.nav-item.active .nav-icon { opacity: 1; }
+.nav-label { line-height: 1.2; }
 
 .content {
   flex: 1;
   min-width: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 24px;
+  padding: 32px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
-
-.panel { display: none; max-width: 1080px; margin: 0 auto; }
+.panel { display: none; max-width: 1160px; margin: 0 auto; }
 .panel.active { display: block; }
-
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
-  gap: 14px;
-  margin-bottom: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+  align-items: start;
 }
-
-.grid.two { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
-
+.grid.two { grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); }
 .card {
   background: var(--panel);
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 20px;
-  margin-bottom: 14px;
+  padding: 24px;
+  margin-bottom: 16px;
   min-width: 0;
 }
-
 .grid > .card { margin-bottom: 0; }
 .panel > .card:last-child { margin-bottom: 0; }
-
 .card h3 {
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.005em;
-  color: var(--text);
-  margin-bottom: 14px;
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-bottom: 16px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
   line-height: 1.3;
+  color: var(--text);
 }
-
-.card.hero {
-  border-color: var(--accent-edge);
-  background: var(--panel);
-}
+.card h3 .btn { margin-left: auto; }
+.card.hero { border-color: var(--line); background: var(--panel); }
 
 .tag {
-  background: var(--accent-soft);
-  color: var(--accent);
-  border: 1px solid var(--accent-edge);
-  font-size: 10px;
-  padding: 2px 8px;
-  border-radius: var(--radius-sm);
-  font-weight: 600;
+  padding: 0 0 0 8px;
+  border: 0;
+  border-left: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: none;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 400;
   white-space: nowrap;
 }
+.muted { color: var(--muted); font-size: 12.5px; margin-bottom: 12px; line-height: 1.55; }
 
-.muted { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
-.row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
-.row input { flex: 1 1 140px; min-width: 0; }
+.row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.row:last-child { margin-bottom: 0; }
+.row input { flex: 1 1 140px; }
+.row-spaced { margin-top: 12px; }
+.mt-8 { margin-top: 8px; }
 
-.stat-row { display: flex; gap: 24px; margin-bottom: 14px; flex-wrap: wrap; }
-.card > .stat-row:last-child { margin-bottom: 0; }
+.stat-row { display: flex; align-items: flex-start; gap: 32px; margin-bottom: 16px; flex-wrap: wrap; }
+.stat-row:last-child { margin-bottom: 0; }
+.stat-row-spaced { margin-top: 16px; }
 .stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .stat-num {
   font-size: 22px;
-  font-weight: 600;
-  color: var(--text);
+  font-weight: 500;
   line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--text);
   font-variant-numeric: tabular-nums;
 }
-.stat-lbl { font-size: 11px; color: var(--faint); }
+.stat-lbl { font-size: 11.5px; color: var(--faint); line-height: 1.3; }
 
 .mono {
   font-family: var(--mono);
   font-size: 12px;
+  line-height: 1.6;
   color: var(--muted);
-  word-break: break-all;
   white-space: pre-wrap;
+  word-break: break-all;
 }
-
-.hint { font-size: 11.5px; color: var(--faint); margin-top: 8px; line-height: 1.5; }
-.bal { font-family: var(--mono); font-size: 13px; color: var(--text); }
-
+.hint { margin-top: 8px; font-size: 12px; color: var(--faint); line-height: 1.5; }
+.bal {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
 .kv {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
-  row-gap: 10px;
-  column-gap: 12px;
+  grid-template-columns: 112px minmax(0, 1fr);
+  row-gap: 12px;
+  column-gap: 16px;
   font-size: 13px;
 }
-.kv-k { color: var(--muted); }
-.kv-v { color: var(--text); font-family: var(--mono); word-break: break-all; }
+.kv-k { color: var(--faint); }
+.kv-v { color: var(--text); font-family: var(--mono); font-size: 12.5px; word-break: break-all; }
 
 .addr {
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--accent);
-  cursor: pointer;
-  word-break: break-all;
-  padding: 7px 10px;
-  background: var(--field-bg);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
   display: inline-block;
   max-width: 100%;
-  transition: border-color 0.2s, background 0.2s;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--field-bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.4;
+  word-break: break-all;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease;
 }
+.addr:hover { border-color: var(--line-strong); background: var(--bg-elev); }
+.addr.big { padding: 10px 12px; font-size: 13px; }
 
-.addr:hover { border-color: var(--accent-edge); background: var(--accent-soft); }
-.addr.big { font-size: 13px; padding: 10px 12px; }
-
-.form-group { margin-bottom: 12px; min-width: 0; }
+.form-group { margin-bottom: 16px; min-width: 0; }
+.form-group:last-child { margin-bottom: 0; }
+.form-group-spaced { margin-top: 16px; }
 .form-group label {
   display: block;
-  font-size: 11.5px;
-  color: var(--muted);
+  margin-bottom: 6px;
+  font-size: 12px;
   font-weight: 500;
-  margin-bottom: 5px;
+  color: var(--muted);
 }
-.form-row { display: flex; gap: 12px; }
-.form-row .form-group { flex: 1; }
-
+.form-row { display: flex; gap: 16px; }
+.form-row .form-group { flex: 1; min-width: 0; }
 input, select, textarea {
   width: 100%;
+  min-height: 42px;
   padding: 10px 12px;
   background: var(--field-bg);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   color: var(--text);
-  font-size: 13px;
   font-family: inherit;
-  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  font-size: 13px;
+  line-height: 1.4;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
 }
-
 input::placeholder, textarea::placeholder { color: var(--faint); }
-
 input:focus, select:focus, textarea:focus {
   outline: none;
   border-color: var(--accent-edge);
   background: var(--field-bg-focus);
   box-shadow: 0 0 0 3px var(--accent-ring);
 }
-
-input[type="file"] { padding: 8px 10px; color: var(--muted); }
-input[type="file"]::file-selector-button {
-  font: inherit;
+input[type="file"] {
+  min-height: 0;
+  padding: 8px 10px;
   font-size: 12px;
+  color: var(--muted);
+  background: transparent;
+  border-style: dashed;
+  cursor: pointer;
+}
+input[type="file"]::file-selector-button {
   margin-right: 10px;
-  padding: 5px 10px;
+  padding: 6px 10px;
   border: 1px solid var(--line-strong);
   border-radius: 8px;
   background: var(--bg-elev);
   color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
   cursor: pointer;
 }
-
-textarea { resize: vertical; min-height: 70px; }
+textarea { resize: vertical; min-height: 84px; }
+select { cursor: pointer; }
 
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 38px;
-  padding: 0 15px;
+  min-height: 40px;
+  padding: 0 16px;
   background: transparent;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   color: var(--text);
+  font-family: inherit;
   font-size: 13px;
   font-weight: 500;
-  cursor: pointer;
-  transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.12s;
-  font-family: inherit;
+  line-height: 1;
   white-space: nowrap;
-  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
 }
-
 .btn:hover { border-color: var(--edge-hard); background: var(--wash); color: var(--text); }
 .btn:active { transform: translateY(1px); }
-.btn[disabled] { opacity: 0.55; cursor: progress; pointer-events: none; }
-
+.btn[disabled] { opacity: 0.5; cursor: progress; pointer-events: none; }
+.btn:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
 .btn.primary {
   background: var(--accent);
+  border-color: transparent;
   color: var(--accent-ink);
-  border-color: var(--accent);
-  font-weight: 600;
+  font-weight: 500;
 }
-.btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--accent-ink); }
-
-.btn.danger { border-color: var(--red-edge); color: var(--red); }
-.btn.danger:hover { background: rgba(255, 155, 155, 0.08); border-color: var(--red); color: var(--red); }
-
+.btn.primary:hover { background: var(--accent-hover); border-color: transparent; color: var(--accent-ink); }
+.btn.danger { border-color: var(--line-strong); color: var(--red); }
+.btn.danger:hover { border-color: var(--red-edge); background: rgba(255, 155, 155, 0.07); color: var(--red); }
 .btn.block { width: 100%; }
-.btn.small { min-height: 30px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
-.btn.big { min-height: 48px; padding: 0 20px; font-size: 14px; font-weight: 600; }
-.btn.busy { opacity: 0.6; cursor: wait; pointer-events: none; }
+.btn.small { min-height: 32px; padding: 0 12px; border-radius: 8px; font-size: 12px; }
+.btn.big { min-height: 48px; padding: 0 20px; font-size: 14px; }
+.btn.busy { opacity: 0.65; pointer-events: none; }
 
 .status {
+  min-height: 18px;
   margin-top: 10px;
-  font-size: 12px;
-  color: var(--muted);
   font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
   white-space: pre-wrap;
   word-break: break-word;
 }
@@ -472,98 +509,109 @@ textarea { resize: vertical; min-height: 70px; }
 .status.err { color: var(--red); }
 
 .msg {
-  margin-top: 10px;
-  padding: 10px 12px;
+  margin-top: 12px;
+  padding: 12px 14px;
   background: var(--field-bg);
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
+  color: var(--muted);
   font-family: var(--mono);
   font-size: 11.5px;
+  line-height: 1.6;
   white-space: pre-wrap;
-  word-break: break-all;
-  color: var(--text);
-  line-height: 1.55;
+  word-break: break-word;
+  max-height: 320px;
+  overflow-y: auto;
 }
-
 .msg:empty { display: none; }
-.msg.err { border-color: var(--red-edge); color: var(--red); background: rgba(255, 155, 155, 0.06); }
-.msg.ok { border-color: var(--accent-edge); color: var(--accent); background: var(--accent-soft); }
-.msg.warn { border-color: var(--warn-edge); color: var(--warn); background: rgba(240, 208, 140, 0.06); }
+.msg.ok { color: var(--text); border-color: var(--line); background: var(--field-bg); }
+.msg.err { color: var(--red); border-color: var(--red-edge); background: rgba(255, 155, 155, 0.05); }
+.msg.warn { color: var(--warn); border-color: var(--warn-edge); background: transparent; }
 
 #image-preview {
-  max-width: 160px;
-  max-height: 160px;
-  border-radius: var(--radius-sm);
-  margin-top: 8px;
-  object-fit: contain;
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin-top: 10px;
+  object-fit: cover;
   border: 1px solid var(--line-strong);
-  background: var(--field-bg);
+  border-radius: 12px;
 }
-
-.rpc-grid { display: flex; gap: 12px; flex-wrap: wrap; }
+.rpc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 12px;
+}
 .rpc-card {
-  flex: 1;
-  min-width: 200px;
-  background: var(--field-bg);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
+  min-width: 0;
   padding: 12px 14px;
+  background: var(--field-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
 }
 .rpc-host {
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--text);
   margin-bottom: 8px;
-  word-break: break-all;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.rpc-nums { display: flex; gap: 14px; font-family: var(--mono); font-size: 15px; }
-.rpc-nums .ok { color: var(--accent); }
+.rpc-nums {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.rpc-nums .ok { color: var(--text); }
 .rpc-nums .err { color: var(--red); }
-.rpc-total { margin-top: 6px; font-size: 11px; color: var(--faint); }
+.rpc-total { margin-top: 4px; font-size: 11px; color: var(--faint); }
 
 .chart-frame-wrap {
-  position: relative;
-  width: 100%;
-  height: 0;
-  padding-bottom: 60%;
-  background: var(--field-bg);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   overflow: hidden;
 }
 .chart-frame {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
-  height: 100%;
+  height: 420px;
   border: 0;
+  background: var(--field-bg);
 }
 
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(3, 5, 6, 0.78);
-  backdrop-filter: blur(6px);
+  z-index: 100;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 16px;
-  z-index: 100;
+  background: rgba(3, 5, 6, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   overflow-y: auto;
 }
 .modal-overlay.hidden { display: none; }
 .modal-box {
+  width: min(560px, 100%);
+  max-height: 92vh;
+  max-height: 92dvh;
+  padding: 24px;
   background: var(--panel);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
-  padding: 22px;
-  width: min(560px, 100%);
-  max-height: 92vh;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
   overflow-y: auto;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
 }
-.modal-box h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
-.modal-box .muted { margin: 0 0 14px; }
+.modal-box h3 { margin: 0 0 6px; font-size: 16px; font-weight: 500; }
+.modal-box .muted { margin: 0 0 16px; }
 .crop-stage {
   position: relative;
   width: min(100%, 480px);
@@ -584,64 +632,68 @@ textarea { resize: vertical; min-height: 70px; }
   box-shadow: inset 0 0 0 2px var(--accent);
 }
 .crop-info { margin-top: 10px; text-align: center; font-size: 12px; color: var(--muted); }
-.crop-info b { color: var(--accent); font-family: var(--mono); }
-.modal-box .row { margin-top: 14px; justify-content: flex-end; }
+.crop-info b { color: var(--text); font-family: var(--mono); }
+.modal-box .row { margin-top: 16px; justify-content: flex-end; }
+.modal-box .row .sol-input { flex: 0 1 120px; max-width: 120px; }
 
 .console {
-  height: 210px;
-  border-top: 1px solid var(--line);
-  background: var(--bg-elev);
+  height: 196px;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  flex-shrink: 0;
+  background: var(--bg-elev);
+  border-top: 1px solid var(--line);
 }
 .console-head {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 8px 16px;
+  padding: 8px 24px;
+  border-bottom: 1px solid var(--line);
   font-size: 11.5px;
   font-weight: 500;
   color: var(--muted);
-  border-bottom: 1px solid var(--line);
 }
 .console-meta { color: var(--faint); }
 .console-head .btn { margin-left: auto; }
 #log-box {
   flex: 1;
+  padding: 12px 24px;
   overflow-y: auto;
-  padding: 10px 16px;
   font-family: var(--mono);
   font-size: 11px;
+  line-height: 1.65;
   color: var(--muted);
   white-space: pre-wrap;
   word-break: break-word;
-  line-height: 1.6;
 }
-#log-box.paused { outline: 1px solid var(--warn); outline-offset: -2px; }
+#log-box.paused { outline: 1px solid var(--warn-edge); outline-offset: -2px; }
+.console.closed { height: auto; }
+.console.closed .console-head { border-bottom: none; }
+.console.closed #log-box { display: none; }
 
 .toast {
   position: fixed;
   top: 64px;
   left: 50%;
-  transform: translate(-50%, -6px);
+  z-index: 200;
   max-width: calc(100vw - 32px);
   padding: 10px 16px;
-  border-radius: var(--radius-sm);
+  transform: translate(-50%, -6px);
   background: var(--panel);
   border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
   color: var(--text);
   font-size: 13px;
-  z-index: 200;
+  word-break: break-all;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s, transform 0.2s var(--ease);
-  word-break: break-all;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  transition: opacity 0.2s ease, transform 0.2s var(--ease);
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.ok { border-color: var(--line-strong); color: var(--text); }
 .toast.err { border-color: var(--red-edge); color: var(--red); }
-.toast.ok { border-color: var(--accent-edge); color: var(--accent); }
 .toast.warn { border-color: var(--warn-edge); color: var(--warn); }
 
 #exit-result { max-height: 260px; overflow-y: auto; }
@@ -649,39 +701,39 @@ textarea { resize: vertical; min-height: 70px; }
 .solo-toggle {
   display: flex;
   align-items: center;
-  gap: 9px;
-  font-size: 12px;
+  gap: 10px;
+  margin-bottom: 16px;
+  font-size: 12.5px;
+  line-height: 1.5;
   color: var(--muted);
-  margin-bottom: 14px;
   cursor: pointer;
   user-select: none;
-  line-height: 1.5;
 }
-.solo-toggle input { width: auto; flex: none; accent-color: var(--accent); }
+.solo-toggle input { width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
 .solo-toggle span { flex: 1; }
 
 .list-scroll {
-  max-height: 440px;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
+  max-height: 400px;
+  overflow-y: auto;
 }
 .list-row {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  background: var(--field-bg);
-  border: 1px solid var(--line-strong);
+  background: transparent;
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: border-color 0.2s, background 0.2s;
+  transition: border-color 0.18s ease, background 0.18s ease;
 }
-.list-row:hover { border-color: var(--accent-edge); background: var(--wash); }
+.list-row:hover { border-color: var(--line-strong); background: var(--wash); }
 .list-row .li-main { flex: 1; min-width: 0; }
-.list-row .li-title { font-weight: 600; font-size: 13px; color: var(--text); }
-.list-row .li-title .muted { font-weight: 400; display: inline; margin: 0; font-size: 11px; }
+.list-row .li-title { font-size: 13px; font-weight: 500; color: var(--text); }
+.list-row .li-title .muted { display: inline; margin: 0; font-size: 11px; font-weight: 400; }
 .list-row .li-sub {
   font-family: var(--mono);
   font-size: 11px;
@@ -689,52 +741,329 @@ textarea { resize: vertical; min-height: 70px; }
   word-break: break-all;
 }
 .list-row .li-right { text-align: right; white-space: nowrap; }
-.list-row .li-num { font-family: var(--mono); font-size: 13px; color: var(--accent); }
-.list-row .li-lbl { font-size: 10px; color: var(--faint); }
-.list-empty { color: var(--faint); font-size: 12px; text-align: center; padding: 22px; }
+.list-row .li-num { font-family: var(--mono); font-size: 13px; color: var(--text); font-variant-numeric: tabular-nums; }
+.list-row .li-lbl { font-size: 10.5px; color: var(--faint); }
+.list-empty { padding: 22px; color: var(--faint); font-size: 12px; text-align: center; }
 
-.wallet-balances { display: flex; gap: 24px; margin: 14px 0; flex-wrap: wrap; }
+.wallet-balances { display: flex; gap: 24px; margin: 16px 0; flex-wrap: wrap; }
 .wallet-balances .stat-num { font-size: 20px; }
-#wallet-modal-addr { margin: 10px 0; display: block; }
+#wallet-modal-addr { display: block; margin: 10px 0; }
+
+.tour-root {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.tour-root.active { opacity: 1; pointer-events: auto; }
+.tour-spot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 301;
+  border: 1px solid var(--accent-edge);
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 9999px rgba(3, 5, 6, 0.8);
+  pointer-events: none;
+  opacity: 0;
+  transition: top 0.5s var(--ease), left 0.5s var(--ease), width 0.5s var(--ease), height 0.5s var(--ease), border-radius 0.35s ease, opacity 0.25s ease;
+  will-change: top, left, width, height;
+}
+.tour-root.active .tour-spot { opacity: 1; }
+.tour-card {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 302;
+  width: min(520px, calc(100vw - 32px));
+  padding: 20px 24px;
+  transform: translateX(-50%);
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+  transition: top 0.4s var(--ease), bottom 0.4s var(--ease);
+}
+.tour-card.place-top { top: 24px; bottom: auto; }
+.tour-card h2 {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.tour-card p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+.tour-copy.tour-enter { animation: tourCopyIn 0.4s var(--ease) both; }
+@keyframes tourCopyIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.tour-progress { display: flex; align-items: center; gap: 6px; margin-bottom: 16px; }
+.tour-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--line-strong);
+  transition: width 0.3s var(--ease), background 0.3s ease;
+}
+.tour-dot.active { width: 24px; background: var(--accent); }
+.tour-dot.done { background: var(--accent-edge); }
+.tour-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+.tour-nav { display: flex; gap: 8px; margin-left: auto; }
+.tour-skip { border-color: transparent; color: var(--faint); padding: 0 8px; }
+.tour-skip:hover { border-color: transparent; background: var(--wash); color: var(--muted); }
+
+.connect-wall {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(3, 5, 6, 0.84);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: wallFade 0.35s ease both;
+}
+@keyframes wallFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.connect-wall-box {
+  width: min(480px, 100%);
+  padding: clamp(28px, 5vw, 44px);
+  text-align: center;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+  animation: wallRise 0.4s var(--ease) both;
+}
+@keyframes wallRise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.connect-wall-mark {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 24px;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.connect-wall-mark svg { display: block; width: 100%; height: 100%; }
+.connect-wall-box h2 {
+  margin: 0 0 12px;
+  color: var(--text);
+  font-size: clamp(24px, 4vw, 32px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.connect-wall-box p {
+  max-width: 38ch;
+  margin: 0 auto 24px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.connect-wall-box .connect-wall-status {
+  min-height: 20px;
+  max-width: none;
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.connect-wall-box .connect-wall-status.err { color: var(--red); }
 
 .hidden { display: none !important; }
 
 @media (max-width: 1000px) {
-  .app { flex-direction: column; }
+  .app { flex-direction: column; min-height: 0; }
   .sidebar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 80;
     width: 100%;
     flex-direction: row;
-    padding: 8px;
+    align-items: stretch;
+    gap: 0;
+    padding: 6px max(6px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+    background: rgba(10, 14, 17, 0.86);
+    border-top: 1px solid var(--line-strong);
     border-right: none;
-    border-bottom: 1px solid var(--line);
-    overflow-x: auto;
+    backdrop-filter: saturate(180%) blur(22px);
+    -webkit-backdrop-filter: saturate(180%) blur(22px);
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.32);
+    overflow: hidden;
   }
   .nav-item {
-    white-space: nowrap;
-    border-left: none;
-    border-bottom: 2px solid transparent;
-    border-radius: 8px;
-    padding: 9px 14px;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 52px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px 2px;
+    border-radius: 12px;
+    color: var(--faint);
+    font-size: 10px;
+    font-weight: 500;
+    text-align: center;
   }
-  .nav-item.active { border-left: none; border-bottom-color: var(--accent); }
-  .kv { grid-template-columns: 90px minmax(0, 1fr); }
+  .nav-item:hover { background: transparent; color: var(--faint); }
+  .nav-item.active {
+    color: var(--accent);
+    background: transparent;
+    font-weight: 500;
+  }
+  .nav-icon {
+    width: 21px;
+    height: 21px;
+    opacity: 1;
+  }
+  .nav-item.active .nav-icon { color: var(--accent); }
+  .nav-item:hover .nav-icon { opacity: 1; }
+  .nav-label { line-height: 1.1; white-space: nowrap; }
+  .console { margin-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .console-meta.muted { display: none; }
+  .content {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .kv { grid-template-columns: 96px minmax(0, 1fr); }
 }
 
 @media (max-width: 640px) {
-  .topbar { padding: 10px 14px; gap: 8px; }
-  .brand { font-size: 12.5px; }
-  .balance-chips, .budget-chips { width: 100%; margin-left: 0; flex-wrap: wrap; }
-  .chip.budget { flex: 1 1 140px; }
+  .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 12px;
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    background: rgba(6, 8, 10, 0.88);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+  }
+  .brand { grid-column: 1; grid-row: 1; gap: 8px; font-size: 12px; }
+  .brand-mark { width: 22px; height: 22px; }
+  .status-pill { grid-column: 2; grid-row: 1; justify-self: end; font-size: 11px; gap: 6px; }
+  .balance-chips {
+    grid-column: 1;
+    grid-row: 2;
+    display: grid;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+    align-content: start;
+  }
+  .balance-chips .chip {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    font-size: 10.5px;
+  }
+  .balance-chips .chip + .chip { padding-left: 0; border-left: 0; }
+  .balance-chips .chip b { font-size: 10.5px; }
+  .budget-chips {
+    grid-column: 2;
+    grid-row: 2;
+    display: grid;
+    gap: 5px;
+    width: 100%;
+    min-width: 0;
+    margin-left: 0;
+    justify-items: stretch;
+  }
+  .chip.budget { min-width: 118px; width: 100%; }
+  .chip-row { gap: 8px; }
+  .chip-lbl { font-size: 9.5px; }
+  .chip-row b { font-size: 10px; }
+  .bar { height: 2px; margin-top: 5px; }
+
   .content { padding: 16px; }
-  .card { padding: 16px; border-radius: 14px; }
+  .card { padding: 16px; border-radius: var(--radius); margin-bottom: 12px; }
   .grid { gap: 12px; margin-bottom: 12px; }
-  .form-row { flex-direction: column; gap: 0; }
-  .stat-row { gap: 16px 20px; }
-  .rpc-card { min-width: 100%; }
-  .console { height: 170px; }
-  .toast { top: 12px; }
-  .modal-box { padding: 18px; }
-  .kv { grid-template-columns: 80px minmax(0, 1fr); }
+  .card h3 { margin-bottom: 12px; font-size: 14px; }
+  .muted { margin-bottom: 12px; font-size: 12px; }
+  .row { gap: 8px; margin-bottom: 12px; }
+  .row input { flex: 1 1 100%; }
+  .form-row { flex-direction: column; gap: 16px; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { margin-bottom: 6px; font-size: 12px; }
+  input, select, textarea { min-height: 48px; padding: 12px 14px; font-size: 16px; }
+  textarea { min-height: 84px; }
+  .form-row { gap: 0; }
+  .stat-row { gap: 16px 24px; margin-bottom: 12px; }
+  .stat-row-spaced { margin-top: 16px; }
+  .stat-num { font-size: 20px; }
+  .stat-lbl { font-size: 11px; }
+  .addr { padding: 8px 10px; font-size: 11.5px; }
+  .addr.big { padding: 10px 12px; font-size: 12px; }
+  .btn { min-height: 48px; padding: 0 16px; font-size: 14px; }
+  .btn.small { min-height: 36px; padding: 0 12px; font-size: 12.5px; border-radius: 8px; }
+  .btn.big { min-height: 52px; font-size: 15px; }
+  .btn:active { transform: scale(0.985); }
+  .status { margin-top: 10px; font-size: 12px; }
+  .msg { padding: 12px; font-size: 11.5px; }
+  .solo-toggle { min-height: 44px; margin-bottom: 16px; font-size: 13px; }
+  .solo-toggle input { width: 18px; height: 18px; }
+  .list-scroll { max-height: 340px; }
+  .console { height: 150px; }
+  .console-head { padding: 8px 16px; gap: 10px; font-size: 11px; }
+  #log-box { padding: 10px 16px; font-size: 10.5px; }
+  .toast {
+    top: auto;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    transform: translate(-50%, 8px);
+  }
+  .toast.show { transform: translate(-50%, 0); }
+  .modal-overlay { align-items: flex-end; padding: 0; }
+  .modal-box {
+    width: 100%;
+    max-width: 100%;
+    max-height: 90dvh;
+    padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    border-radius: 20px 20px 0 0;
+    animation: sheetUp 0.32s var(--ease) both;
+  }
+  @keyframes sheetUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: none; }
+  }
+  .modal-box .row input { flex: 1 1 100%; max-width: none !important; }
+  #wallet-modal-addr { font-size: 11.5px; }
+  .wallet-balances { gap: 16px; }
+  .kv { grid-template-columns: 84px minmax(0, 1fr); gap: 10px 12px; font-size: 12.5px; }
+  .tour-card {
+    padding: 16px 18px;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+  }
+  .tour-card.place-top { top: calc(12px + env(safe-area-inset-top)); }
+  .tour-card h2 { font-size: 17px; }
+  .tour-actions { margin-top: 16px; }
+  .connect-wall { padding: calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)); }
+  .connect-wall-box h2 { font-size: 25px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -745,16 +1074,12 @@ textarea { resize: vertical; min-height: 70px; }
     transition-duration: 0.01ms !important;
   }
 }
-  </style>
+</style>
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">RUG&nbsp;PILOT <span class="version">v3</span></div>
-  <div class="cluster-switch">
-    <button class="cluster-btn" data-cluster="devnet">DEVNET</button>
-    <button class="cluster-btn" data-cluster="mainnet">MAINNET</button>
-  </div>
-  <div class="status-pill" id="status-pill">OFFLINE</div>
+  <div class="brand"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><mask id="ws-badge-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><path d="M21.687757909215954 34.98143053645117V29.626547455295736H33.40302613480055Q35.19188445667125 29.626547455295736 36.273383768913334 28.35213204951857Q37.35488308115543 27.077716643741404 37.3665749656121 24.98486932599725Q37.3665749656121 22.892022008253097 36.285075653370015 21.61760660247593Q35.20357634112792 20.34319119669876 33.40302613480055 20.34319119669876H21.687757909215954V14.988308115543326H33.56671251719394Q36.466299862448416 14.988308115543326 38.63514442916093 16.233493810178814Q40.80398899587345 17.478679504814306 42.00240715268225 19.723521320495188Q43.20082530949106 21.968363136176066 43.20082530949106 24.98486932599725Q43.20082530949106 27.98968363136176 41.990715268225586 30.240371389270976Q40.780605226960105 32.491059147180195 38.623452544704264 33.73624484181568Q36.466299862448416 34.98143053645117 33.56671251719394 34.98143053645117ZM19.372764786795045 49.011691884456674V14.988308115543326H24.961485557083904V49.011691884456674ZM37.91609353507565 49.011691884456674 29.895460797799174 33.92916093535076 35.694635488308116 32.853507565337004 44.62723521320495 49.011691884456674Z" fill="#000"/></mask><rect x="4" y="4" width="56" height="56" rx="14" fill="#8ce7b8" mask="url(#ws-badge-cut)"/></svg><span class="brand-name"><span>RUG</span><span>PILOT</span></span></div>
+  <div class="status-pill" id="status-pill">Offline</div>
   <div class="balance-chips">
     <div class="chip" title="Funder wallet SOL balance">Funder <b id="bal-funder">--</b></div>
     <div class="chip" title="Total SOL collectable across all operator wallets">Collectable <b id="bal-collect">--</b></div>
@@ -772,13 +1097,13 @@ textarea { resize: vertical; min-height: 70px; }
 </header>
 
 <div class="app">
-  <nav class="sidebar">
-    <button class="nav-item active" data-panel="overview">Overview</button>
-    <button class="nav-item" data-panel="setup">Setup</button>
-    <button class="nav-item" data-panel="launch">Launch</button>
-    <button class="nav-item" data-panel="wave">Wave</button>
-    <button class="nav-item" data-panel="bump">Bump</button>
-    <button class="nav-item" data-panel="exit">Exit</button>
+  <nav class="sidebar" aria-label="Workspace sections">
+    <button class="nav-item active" data-panel="overview"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/></svg><span class="nav-label">Overview</span></button>
+    <button class="nav-item" data-panel="setup"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M4 12h6M14 12h6"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/><circle cx="12" cy="12" r="2"/></svg><span class="nav-label">Setup</span></button>
+    <button class="nav-item" data-panel="launch"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span class="nav-label">Launch</span></button>
+    <button class="nav-item" data-panel="wave"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12h4l3-8 4 16 3-8h6"/></svg><span class="nav-label">Wave</span></button>
+    <button class="nav-item" data-panel="bump"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span class="nav-label">Bump</span></button>
+    <button class="nav-item" data-panel="exit"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span class="nav-label">Exit</span></button>
   </nav>
 
   <main class="content">
@@ -796,7 +1121,7 @@ textarea { resize: vertical; min-height: 70px; }
         <div class="card">
           <h3>Launched Mint</h3>
           <div class="addr big" id="ov-mint" data-full="" title="">-</div>
-          <div class="row" style="margin-top:10px">
+          <div class="row row-spaced">
             <button class="btn small" id="refresh-mint">Refresh</button>
             <button class="btn small" id="open-dexscreener">DexScreener</button>
             <button class="btn small" id="open-pumpfun">Pump.fun</button>
@@ -816,12 +1141,12 @@ textarea { resize: vertical; min-height: 70px; }
       </div>
       <div class="grid two">
         <div class="card">
-          <h3>Portfolio <button class="btn small" id="refresh-tokens" style="margin-left:auto">Refresh</button></h3>
+          <h3>Portfolio <button class="btn small" id="refresh-tokens">Refresh</button></h3>
           <div id="tokens-list" class="list-scroll"><div class="list-empty">No tokens yet</div></div>
           <div id="token-detail" class="msg mono hidden"></div>
         </div>
         <div class="card">
-          <h3>Wallets <button class="btn small" id="refresh-wallets" style="margin-left:auto">Refresh</button></h3>
+          <h3>Wallets <button class="btn small" id="refresh-wallets">Refresh</button></h3>
           <div id="wallets-list" class="list-scroll"><div class="list-empty">Loading…</div></div>
         </div>
       </div>
@@ -859,7 +1184,7 @@ textarea { resize: vertical; min-height: 70px; }
           </div>
           <div class="stat-row" id="cat-funds"></div>
           <button class="btn block" id="setup-wallets">Create Catalog Wallets</button>
-          <div class="form-group" style="margin-top:12px">
+          <div class="form-group form-group-spaced">
             <label>Seed SOL / wallet</label>
             <div class="row">
               <input type="number" id="fund-seed" value="3.0" step="0.1" min="0">
@@ -878,7 +1203,7 @@ textarea { resize: vertical; min-height: 70px; }
           <div id="hold-tiers" class="msg"></div>
           <div id="hold-pool" class="hint"></div>
           <button class="btn block" id="audit-holders">Audit &amp; Build</button>
-          <button class="btn danger block" id="sweep-holders" style="margin-top:8px">Sweep Holders → Dev</button>
+          <button class="btn danger block mt-8" id="sweep-holders">Sweep Holders → Dev</button>
           <div id="hold-msg" class="msg"></div>
         </div>
       </div>
@@ -930,7 +1255,7 @@ textarea { resize: vertical; min-height: 70px; }
     <section class="panel" id="panel-wave">
       <div class="card hero">
         <h3>Post-Launch Wave</h3>
-        <button class="btn primary block big" id="wave-btn">START WAVE</button>
+        <button class="btn primary block big" id="wave-btn">Start wave</button>
         <div id="wave-status" class="status">Idle</div>
         <div class="stat-row">
           <div class="stat"><span class="stat-num" id="wave-makers">0/0</span><span class="stat-lbl">makers bought</span></div>
@@ -950,7 +1275,7 @@ textarea { resize: vertical; min-height: 70px; }
           <button class="btn danger" id="bump-stop">Stop</button>
         </div>
         <div id="bump-status" class="status">Not started</div>
-        <div class="stat-row" style="margin-top:14px">
+        <div class="stat-row stat-row-spaced">
           <div class="stat"><span class="stat-num" id="bump-txs">0/0</span><span class="stat-lbl">txs sent/confirmed</span></div>
           <div class="stat"><span class="stat-num" id="bump-sol">0</span><span class="stat-lbl">SOL spent</span></div>
           <div class="stat"><span class="stat-num" id="bump-wallets">0</span><span class="stat-lbl">wallets</span></div>
@@ -974,9 +1299,9 @@ textarea { resize: vertical; min-height: 70px; }
       <div class="card">
         <h3>Wave / Bump Status <button class="btn small" id="exit-refresh">Refresh</button></h3>
         <div class="row">
-          <button class="btn" id="exit-wave-btn">Start Wave</button>
-          <button class="btn" id="exit-bump-start">Start Bump</button>
-          <button class="btn danger" id="exit-bump-stop">Stop Bump</button>
+          <button class="btn" id="exit-wave-btn">Start wave</button>
+          <button class="btn" id="exit-bump-start">Start bump</button>
+          <button class="btn danger" id="exit-bump-stop">Stop bump</button>
         </div>
         <div class="stat-row">
           <div class="stat"><span class="stat-num" id="exit-wave-makers">0/0</span><span class="stat-lbl">maker buys</span></div>
@@ -1023,12 +1348,12 @@ textarea { resize: vertical; min-height: 70px; }
   </main>
 </div>
 
-<footer class="console">
+<footer class="console" id="console">
   <div class="console-head">
     <span>Logs</span>
     <span class="console-meta" id="log-count">0 lines</span>
     <span class="console-meta muted">hover to pause</span>
-    <button class="btn small" id="copy-logs">Copy</button>
+    <button class="btn small" id="toggle-logs" aria-expanded="true">Close</button>
   </div>
   <div id="log-box"></div>
 </footer>
@@ -1064,7 +1389,7 @@ textarea { resize: vertical; min-height: 70px; }
       <label>Send SOL</label>
       <div class="row">
         <input type="text" id="wm-send-to" placeholder="Recipient address">
-        <input type="number" id="wm-send-amount" placeholder="SOL" step="0.0001" min="0" style="max-width:110px">
+        <input type="number" id="wm-send-amount" placeholder="SOL" step="0.0001" min="0" class="sol-input">
         <button class="btn primary" id="wm-send-btn">Send</button>
       </div>
     </div>
@@ -1072,7 +1397,7 @@ textarea { resize: vertical; min-height: 70px; }
       <label>Buy token</label>
       <div class="row">
         <input type="text" id="wm-buy-mint" placeholder="Token mint">
-        <input type="number" id="wm-buy-sol" placeholder="SOL" step="0.001" min="0" style="max-width:110px">
+        <input type="number" id="wm-buy-sol" placeholder="SOL" step="0.001" min="0" class="sol-input">
         <button class="btn" id="wm-buy-btn">Buy</button>
       </div>
     </div>
@@ -1080,7 +1405,7 @@ textarea { resize: vertical; min-height: 70px; }
       <label>Sell token (% of balance)</label>
       <div class="row">
         <input type="text" id="wm-sell-mint" placeholder="Token mint">
-        <input type="number" id="wm-sell-pct" value="100" step="1" min="0" max="100" style="max-width:110px">
+        <input type="number" id="wm-sell-pct" value="100" step="1" min="0" max="100" class="sol-input">
         <button class="btn danger" id="wm-sell-btn">Sell</button>
       </div>
     </div>
@@ -1089,6 +1414,36 @@ textarea { resize: vertical; min-height: 70px; }
       <button class="btn" id="wm-close-btn">Close</button>
     </div>
     <div id="wm-result" class="msg mono"></div>
+  </div>
+</div>
+
+<div id="tour-root" class="tour-root hidden" aria-hidden="true">
+  <div id="tour-spot" class="tour-spot" aria-hidden="true"></div>
+  <section class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-text">
+    <div class="tour-progress" id="tour-progress" aria-hidden="true"></div>
+    <div class="tour-copy" id="tour-copy">
+      <h2 id="tour-title"></h2>
+      <p id="tour-text"></p>
+    </div>
+    <div class="tour-actions">
+      <button class="btn small tour-skip" id="tour-skip" type="button">Skip tour</button>
+      <div class="tour-nav">
+        <button class="btn" id="tour-back" type="button">Back</button>
+        <button class="btn primary" id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="connect-wall" class="connect-wall hidden" role="dialog" aria-modal="true" aria-labelledby="connect-wall-title" aria-describedby="connect-wall-text">
+  <div class="connect-wall-box">
+    <div class="connect-wall-mark" aria-hidden="true">
+      <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><mask id="wall-badge-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><path d="M21.687757909215954 34.98143053645117V29.626547455295736H33.40302613480055Q35.19188445667125 29.626547455295736 36.273383768913334 28.35213204951857Q37.35488308115543 27.077716643741404 37.3665749656121 24.98486932599725Q37.3665749656121 22.892022008253097 36.285075653370015 21.61760660247593Q35.20357634112792 20.34319119669876 33.40302613480055 20.34319119669876H21.687757909215954V14.988308115543326H33.56671251719394Q36.466299862448416 14.988308115543326 38.63514442916093 16.233493810178814Q40.80398899587345 17.478679504814306 42.00240715268225 19.723521320495188Q43.20082530949106 21.968363136176066 43.20082530949106 24.98486932599725Q43.20082530949106 27.98968363136176 41.990715268225586 30.240371389270976Q40.780605226960105 32.491059147180195 38.623452544704264 33.73624484181568Q36.466299862448416 34.98143053645117 33.56671251719394 34.98143053645117ZM19.372764786795045 49.011691884456674V14.988308115543326H24.961485557083904V49.011691884456674ZM37.91609353507565 49.011691884456674 29.895460797799174 33.92916093535076 35.694635488308116 32.853507565337004 44.62723521320495 49.011691884456674Z" fill="#000"/></mask><rect x="4" y="4" width="56" height="56" rx="14" fill="#8ce7b8" mask="url(#wall-badge-cut)"/></svg>
+    </div>
+    <h2 id="connect-wall-title">Connect your wallet to start launching</h2>
+    <p id="connect-wall-text">Link your Solana wallet to continue into the workspace.</p>
+    <button class="btn primary big" id="connect-wallet-btn" type="button">Connect Wallet</button>
+    <p class="connect-wall-status" id="connect-wall-status" role="status"></p>
   </div>
 </div>
   <script>
@@ -1130,7 +1485,7 @@ async function api(method, path, body = null) {
 function $(id) { return document.getElementById(id); }
 function setText(id, t) { const el = $(id); if (el) el.textContent = t; }
 function fmt(n) { return ((n == null ? 0 : n)).toFixed(4); }
-function truncate(s) { return s ? s.slice(0, 6) + '\u2026' + s.slice(-4) : '\u2014'; }
+function truncate(s) { return s ? s.slice(0, 6) + '\u2026' + s.slice(-4) : '-'; }
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
@@ -1231,7 +1586,7 @@ async function checkHealth() {
   try {
     const d = await api('GET', '/api/health');
     const pill = $('status-pill');
-    pill.textContent = 'ONLINE \u00b7 ' + d.cluster.toUpperCase();
+    pill.textContent = 'Online ' + String.fromCharCode(183) + ' ' + (d.cluster ? d.cluster.charAt(0).toUpperCase() + d.cluster.slice(1) : '');
     pill.className = 'status-pill online';
     renderCluster(d.cluster);
     setText('ov-status', d.status || 'ok');
@@ -1239,7 +1594,7 @@ async function checkHealth() {
     setText('ov-version', d.version || '');
   } catch {
     const pill = $('status-pill');
-    pill.textContent = 'OFFLINE';
+    pill.textContent = 'Offline';
     pill.className = 'status-pill offline';
   }
 }
@@ -1247,7 +1602,7 @@ async function checkHealth() {
 async function loadFunder() {
   try {
     const f = await api('GET', '/api/funder');
-    setAddr('funder-addr', f.address, '\u2014');
+    setAddr('funder-addr', f.address, '-');
     setText('funder-balance', fmt(f.balance) + ' SOL');
     setText('bal-funder', fmt(f.balance) + ' SOL');
   } catch (e) {}
@@ -1522,8 +1877,8 @@ function renderLaunchResult(d) {
   if (d.status === 'ok' || (d.status !== 'aborted' && d.mint)) {
     launchedMint = d.mint || launchedMint;
     const lines = [];
-    lines.push('Mint: ' + (d.mint || '\u2014'));
-    lines.push('Creator: ' + (d.creator || '\u2014'));
+    lines.push('Mint: ' + (d.mint || '-'));
+    lines.push('Creator: ' + (d.creator || '-'));
     lines.push('Buy wallets: ' + (d.buy_wallets || 0) + ' \u00b7 ' + fmt(d.per_wallet_sol) + ' SOL/wallet');
     lines.push('Supply holders: ' + (d.supply_holders || 0) + '/' + (d.buy_wallets || 0) +
       ' \u00b7 ' + ((d.supply_tokens_raw || 0).toLocaleString()) + ' raw');
@@ -1532,7 +1887,7 @@ function renderLaunchResult(d) {
     if (ids && ids.length) lines.push('Txs: ' + ids.length);
     if (d.message) lines.push(d.message);
     setMsg(el, lines.join('\n'), 'ok');
-    setAddr('ov-mint', d.mint, '\u2014');
+    setAddr('ov-mint', d.mint, '-');
   } else {
     setMsg(el, d.error || d.message || 'Launch failed', 'err');
   }
@@ -1553,7 +1908,7 @@ async function launchToken() {
         description: $('meta-desc').value || '',
       });
       renderLaunchResult(d);
-      setText('launch-status', d.status === 'aborted' ? 'Aborted \u2014 funds recovered' : 'Launched');
+      setText('launch-status', d.status === 'aborted' ? 'Aborted - funds recovered' : 'Launched');
       $('launch-status').className = 'status ' + (d.status === 'aborted' ? 'err' : 'ok');
       loadBudget();
       if (d.status === 'ok' && d.mint && activeCluster === 'mainnet') {
@@ -1572,7 +1927,7 @@ async function loadLaunchStatus() {
     const d = await api('GET', '/api/launch/status');
     if (d.mint) {
       if (launchedMint !== d.mint) { launchedMint = d.mint; }
-      setAddr('ov-mint', d.mint, '\u2014');
+      setAddr('ov-mint', d.mint, '-');
     }
     if (d.status && d.status !== 'idle' && d.status !== '') {
       const ids = d.tx_ids || d.bundle_ids;
@@ -1590,7 +1945,7 @@ async function refreshMint() {
     const d = await api('GET', '/api/launch/status');
     if (d.mint) {
       launchedMint = d.mint;
-      setAddr('ov-mint', d.mint, '\u2014');
+      setAddr('ov-mint', d.mint, '-');
       toast('Mint refreshed', 'ok');
     } else {
       toast('No launched mint yet', 'err');
@@ -1600,8 +1955,8 @@ async function refreshMint() {
 
 function setWaveButton(running) {
   const btn = $('wave-btn');
-  if (running) { btn.textContent = 'STOP WAVE'; btn.className = 'btn danger block big'; }
-  else { btn.textContent = 'START WAVE'; btn.className = 'btn primary block big'; }
+  if (running) { btn.textContent = 'Stop wave'; btn.className = 'btn danger block big'; }
+  else { btn.textContent = 'Start wave'; btn.className = 'btn primary block big'; }
 }
 
 async function toggleWave() {
@@ -1637,26 +1992,26 @@ async function loadWaveStatus() {
     if (d.active) {
       waveActive = true;
       setWaveButton(true);
-      setText('wave-status', 'RUNNING \u2014 makers ' + (m.buys_sent || 0) + '/' + mc + ' \u00b7 holders ' +
+      setText('wave-status', 'Running · makers ' + (m.buys_sent || 0) + '/' + mc + ' \u00b7 holders ' +
         (h.processed || 0) + '/' + (h.total || 0) + ' \u00b7 ' + (h.elapsed_secs || 0) + 's');
       $('wave-status').className = 'status ok';
     } else if (waveActive) {
       waveActive = false;
       setWaveButton(false);
-      setText('wave-status', 'DONE \u2014 ' + (m.buys_sent || 0) + '/' + mc + ' makers, ' + (h.processed || 0) + ' holders');
+      setText('wave-status', 'Done · ' + (m.buys_sent || 0) + '/' + mc + ' makers, ' + (h.processed || 0) + ' holders');
       $('wave-status').className = 'status';
     }
     const ebtn = $('exit-wave-btn');
     if (ebtn) {
-      if (d.active) { ebtn.textContent = 'Stop Wave'; ebtn.className = 'btn danger'; }
-      else { ebtn.textContent = 'Start Wave'; ebtn.className = 'btn'; }
+      if (d.active) { ebtn.textContent = 'Stop wave'; ebtn.className = 'btn danger'; }
+      else { ebtn.textContent = 'Start wave'; ebtn.className = 'btn'; }
     }
     setText('exit-wave-makers', (m.buys_sent || 0) + '/' + mc);
     setText('exit-wave-holders', (h.processed || 0) + '/' + (h.total || 0));
     setText('exit-wave-tokens', (h.tokens_airdropped || 0).toLocaleString());
     setText('exit-wave-status', d.active
-      ? ('RUNNING \u2014 makers ' + (m.buys_sent || 0) + '/' + mc + ' \u00b7 holders ' + (h.processed || 0) + '/' + (h.total || 0) + ' \u00b7 ' + (h.elapsed_secs || 0) + 's')
-      : ('DONE \u2014 ' + (m.buys_sent || 0) + '/' + mc + ' makers, ' + (h.processed || 0) + ' holders'));
+      ? ('Running · makers ' + (m.buys_sent || 0) + '/' + mc + ' \u00b7 holders ' + (h.processed || 0) + '/' + (h.total || 0) + ' \u00b7 ' + (h.elapsed_secs || 0) + 's')
+      : ('Done · ' + (m.buys_sent || 0) + '/' + mc + ' makers, ' + (h.processed || 0) + ' holders'));
     $('exit-wave-status').className = 'status ' + (d.active ? 'ok' : '');
   } catch (e) {}
 }
@@ -1720,7 +2075,7 @@ async function loadBumpStatus() {
   try {
     const d = await api('GET', '/api/bump/status');
     const s = d.stats || {};
-    let t = d.running ? 'RUNNING' : (d.done ? 'DONE' : 'STOPPED');
+    let t = d.running ? 'Running' : (d.done ? 'Done' : 'Stopped');
     t += ' \u00b7 txs ' + (s.txs_sent || 0) + '/' + (s.txs_confirmed || 0) +
       ' \u00b7 ' + fmt(s.total_sol_spent) + ' SOL \u00b7 ' + (s.unique_wallets_used || 0) + ' wallets';
     setText('bump-status', t);
@@ -1811,7 +2166,7 @@ function renderCollect(d) {
     lines.push('Still holding funds (re-run Collect):');
     fw.forEach(w => lines.push('  ' + w));
   } else {
-    lines.push('All sweepable funds collected \u2014 safe to exit.');
+    lines.push('All sweepable funds collected - safe to exit.');
   }
   return lines.join('\n');
 }
@@ -1833,7 +2188,7 @@ async function withdraw() {
     if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(dest)) { toast('Invalid Solana address', 'err'); return; }
     try {
       const d = await api('POST', '/api/exit/withdraw', { destination: dest });
-      setMsg($('exit-result'), 'Withdrawn \u00b7 signature: ' + (d.signature || '\u2014'), 'ok');
+      setMsg($('exit-result'), 'Withdrawn \u00b7 signature: ' + (d.signature || '-'), 'ok');
       refreshPortfolio();
     } catch (e) { setMsg($('exit-result'), e.message, 'err'); toast(e.message, 'err'); }
   });
@@ -1960,7 +2315,7 @@ async function openTokenDetail(mint) {
     const d = await api('GET', '/api/tokens/detail?mint=' + encodeURIComponent(mint));
     const lines = [];
     lines.push('Mint: ' + (d.mint || mint));
-    lines.push('Dev: ' + (d.dev || '\u2014'));
+    lines.push('Dev: ' + (d.dev || '-'));
     lines.push('Dev SOL: ' + fmt(d.dev_sol) + ' \u00b7 tokens: ' + (d.dev_tokens_raw || 0).toLocaleString() + ' raw');
     if (d.curve_price_sol_per_token != null) {
       lines.push('Curve price: ~' + d.curve_price_sol_per_token.toExponential(4) + ' SOL/token');
@@ -2021,8 +2376,8 @@ function openWalletModal(address) {
   const row = document.querySelector('.list-row[data-addr="' + address + '"]');
   $('wallet-modal-title').textContent = (row && row.querySelector('.li-title').textContent) || truncate(address);
   setAddr('wallet-modal-addr', address);
-  setText('wm-sol', '\u2014');
-  setText('wm-tokens', '\u2014');
+  setText('wm-sol', '-');
+  setText('wm-tokens', '-');
   setMsg($('wm-result'), '', '');
   $('wallet-modal').classList.remove('hidden');
   walletRefresh();
@@ -2056,7 +2411,7 @@ async function walletSend() {
     if (!(amount > 0)) { toast('Enter amount', 'err'); return; }
     try {
       const d = await api('POST', '/api/wallet/send', { from: currentWallet, to, amount_sol: amount });
-      setMsg($('wm-result'), 'Sent ' + fmt(amount) + ' SOL \u00b7 ' + (d.signature || '\u2014'), 'ok');
+      setMsg($('wm-result'), 'Sent ' + fmt(amount) + ' SOL \u00b7 ' + (d.signature || '-'), 'ok');
       $('wm-send-to').value = ''; $('wm-send-amount').value = '';
       walletRefresh();
       loadWallets();
@@ -2072,7 +2427,7 @@ async function walletBuy() {
     if (!(sol > 0)) { toast('Enter SOL amount', 'err'); return; }
     try {
       const d = await api('POST', '/api/wallet/buy', { from: currentWallet, mint, sol });
-      setMsg($('wm-result'), 'Bought with ' + fmt(sol) + ' SOL \u00b7 ' + (d.signature || '\u2014'), 'ok');
+      setMsg($('wm-result'), 'Bought with ' + fmt(sol) + ' SOL \u00b7 ' + (d.signature || '-'), 'ok');
       $('wm-buy-sol').value = '';
       walletRefresh();
     } catch (e) { setMsg($('wm-result'), e.message, 'err'); }
@@ -2087,7 +2442,7 @@ async function walletSell() {
     if (!(pct > 0 && pct <= 100)) { toast('Enter % (1-100)', 'err'); return; }
     try {
       const d = await api('POST', '/api/wallet/sell', { from: currentWallet, mint, pct: pct / 100 });
-      setMsg($('wm-result'), 'Sold ' + (d.amount_sold_raw || 0).toLocaleString() + ' tokens \u00b7 ' + (d.signature || '\u2014'), 'ok');
+      setMsg($('wm-result'), 'Sold ' + (d.amount_sold_raw || 0).toLocaleString() + ' tokens \u00b7 ' + (d.signature || '-'), 'ok');
       walletRefresh();
       loadWallets();
     } catch (e) { setMsg($('wm-result'), e.message, 'err'); }
@@ -2104,10 +2459,6 @@ async function loadAll() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('.cluster-btn').forEach(btn => {
-    btn.addEventListener('click', () => switchCluster(btn.dataset.cluster));
-  });
-
   document.querySelectorAll('.nav-item').forEach(n => {
     n.addEventListener('click', () => showPanel(n.dataset.panel));
   });
@@ -2153,11 +2504,19 @@ document.addEventListener('DOMContentLoaded', () => {
   $('exit-bump-start').addEventListener('click', startBumpExit);
   $('exit-bump-stop').addEventListener('click', stopBumpExit);
 
-  $('copy-logs').addEventListener('click', async () => {
-    const ok = await copyToClipboard($('log-box').textContent);
-    toast(ok ? 'Logs copied' : 'Copy failed', ok ? 'ok' : 'err');
-  });
   const logBox = $('log-box');
+  const logToggle = $('toggle-logs');
+  const consoleEl = $('console');
+  logToggle.addEventListener('click', () => {
+    const closed = consoleEl.classList.toggle('closed');
+    logToggle.textContent = closed ? 'Open' : 'Close';
+    logToggle.setAttribute('aria-expanded', closed ? 'false' : 'true');
+  });
+  if (window.matchMedia && window.matchMedia('(max-width: 1000px)').matches) {
+    consoleEl.classList.add('closed');
+    logToggle.textContent = 'Open';
+    logToggle.setAttribute('aria-expanded', 'false');
+  }
   logBox.addEventListener('mouseenter', () => { logsPaused = true; logBox.classList.add('paused'); });
   logBox.addEventListener('mouseleave', () => {
     logsPaused = false;
@@ -2213,6 +2572,279 @@ document.addEventListener('DOMContentLoaded', () => {
 
   loadAll();
 });
+
+const TOUR_STEPS = [
+  {
+    panel: 'overview',
+    target: '.topbar',
+    title: 'Welcome to your workspace',
+    text: 'This is your control room for launching and managing Solana tokens. The top bar shows connection health, live balances and budget usage at a glance.'
+  },
+  {
+    panel: 'overview',
+    target: '#panel-overview',
+    title: 'Overview',
+    text: 'Overview keeps the essentials together: your launched mint and chart links, budget snapshot, RPC traffic, portfolio positions and every operator wallet.'
+  },
+  {
+    panel: 'setup',
+    target: '#panel-setup',
+    title: 'Setup',
+    text: 'Setup manages funding and launch wallets: the Funder address, PumpFun dev key import, the reusable wallet catalog and the holder audit and sweep tools.'
+  },
+  {
+    panel: 'launch',
+    target: '#panel-launch .grid',
+    title: 'Launch',
+    text: 'Launch handles token metadata with a built-in square image crop, then configures the block-0 bundle. Choose up to nine buy wallets or turn on solo launch for a single dev buy.'
+  },
+  {
+    panel: 'wave',
+    target: '#panel-wave .card.hero',
+    title: 'Post-launch wave',
+    text: 'After launch, the wave buys through makers, accumulates holders, creates ATAs and airdrops tokens. Live counters track every step.'
+  },
+  {
+    panel: 'bump',
+    target: '#panel-bump .card',
+    title: 'Bump bot',
+    text: 'The bump bot keeps visibility moving after the wave. Start or stop it here and watch transactions, SOL spent and active wallets update live.'
+  },
+  {
+    panel: 'exit',
+    target: '#panel-exit > .card.hero',
+    title: 'Portfolio and PnL',
+    text: 'Exit opens with portfolio value and PnL, mirrors wave and bump status, and gives you quick sells from 10 percent to the full position, including Jupiter and batch routes.'
+  },
+  {
+    panel: 'exit',
+    target: '#panel-exit > .card:nth-child(3)',
+    title: 'Sell and withdraw',
+    text: 'Sell from the dev wallet or every wallet in a batch. Below, collect SOL back to the dev wallet or send it to a destination address with Withdraw.'
+  },
+  {
+    panel: 'exit',
+    target: '.console',
+    title: 'Live logs',
+    text: 'Every action is logged in real time. Hover the log stream to pause it, and use Close or Open to fold the console when you want more room.'
+  }
+];
+
+const TOUR_SEEN_KEY = 'rugpilot-tour-seen';
+const CONNECTED_KEY = 'rugpilot-wallet-connected';
+let tourIndex = 0;
+let tourTarget = null;
+let tourStarted = false;
+let connectingWallet = false;
+
+function flagGet(key) {
+  try { return localStorage.getItem(key) === '1'; } catch (e) { return false; }
+}
+
+function flagSet(key) {
+  try { localStorage.setItem(key, '1'); } catch (e) {}
+}
+
+function reducedMotion() {
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
+function buildTourProgress() {
+  const wrap = $('tour-progress');
+  wrap.innerHTML = '';
+  TOUR_STEPS.forEach(() => {
+    const dot = document.createElement('span');
+    dot.className = 'tour-dot';
+    wrap.appendChild(dot);
+  });
+}
+
+function updateTourProgress() {
+  document.querySelectorAll('#tour-progress .tour-dot').forEach((dot, i) => {
+    dot.classList.toggle('active', i === tourIndex);
+    dot.classList.toggle('done', i < tourIndex);
+  });
+}
+
+function positionTourSpot() {
+  if (!tourTarget) return;
+  const el = document.querySelector(tourTarget);
+  if (!el) return;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const r = el.getBoundingClientRect();
+  const pad = 8;
+  let top = r.top - pad;
+  let left = r.left - pad;
+  let right = r.right + pad;
+  let bottom = r.bottom + pad;
+  const contentEl = document.querySelector('.content');
+  if (contentEl && contentEl.contains(el)) {
+    const cr = contentEl.getBoundingClientRect();
+    top = Math.max(top, cr.top + 6);
+    bottom = Math.min(bottom, cr.bottom - 6);
+  } else {
+    top = Math.max(top, 6);
+    bottom = Math.min(bottom, vh - 6);
+  }
+  left = Math.max(left, 6);
+  right = Math.min(right, vw - 6);
+  const width = Math.max(36, right - left);
+  const height = Math.max(36, bottom - top);
+  const spot = $('tour-spot');
+  spot.style.top = top + 'px';
+  spot.style.left = left + 'px';
+  spot.style.width = width + 'px';
+  spot.style.height = height + 'px';
+  const isTall = height > vh * 0.52;
+  const placeTop = !isTall && (r.top > vh * 0.5 || r.bottom > vh - 280);
+  $('tour-card').classList.toggle('place-top', placeTop);
+}
+
+function showTourStep(index) {
+  tourIndex = Math.max(0, Math.min(TOUR_STEPS.length - 1, index));
+  const step = TOUR_STEPS[tourIndex];
+  showPanel(step.panel);
+  const targetEl = document.querySelector(step.target);
+  if (targetEl) {
+    const contentEl = document.querySelector('.content');
+    if (contentEl && contentEl.contains(targetEl)) {
+      contentEl.scrollTop = 0;
+      const cr = contentEl.getBoundingClientRect();
+      const tr = targetEl.getBoundingClientRect();
+      const delta = tr.top - cr.top - 18;
+      if (Math.abs(delta) > 4) contentEl.scrollTop = Math.max(0, contentEl.scrollTop + delta);
+    }
+  }
+  tourTarget = step.target;
+  $('tour-title').textContent = step.title;
+  $('tour-text').textContent = step.text;
+  $('tour-back').classList.toggle('hidden', tourIndex === 0);
+  $('tour-next').textContent = tourIndex === TOUR_STEPS.length - 1 ? 'Finish' : 'Next';
+  updateTourProgress();
+  const copy = $('tour-copy');
+  copy.classList.remove('tour-enter');
+  void copy.offsetWidth;
+  copy.classList.add('tour-enter');
+  requestAnimationFrame(() => {
+    positionTourSpot();
+    requestAnimationFrame(positionTourSpot);
+  });
+  $('tour-next').focus({ preventScroll: true });
+}
+
+function tourKeydown(event) {
+  if (!tourStarted) return;
+  if (event.key === 'ArrowRight') {
+    event.preventDefault();
+    nextTour();
+  } else if (event.key === 'ArrowLeft') {
+    event.preventDefault();
+    backTour();
+  }
+}
+
+function startTour() {
+  if (tourStarted) return;
+  tourStarted = true;
+  tourIndex = 0;
+  buildTourProgress();
+  const root = $('tour-root');
+  root.classList.remove('hidden');
+  root.setAttribute('aria-hidden', 'false');
+  showTourStep(0);
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('active')));
+  window.addEventListener('resize', positionTourSpot);
+  document.addEventListener('scroll', positionTourSpot, true);
+  document.addEventListener('keydown', tourKeydown);
+}
+
+function nextTour() {
+  if (tourIndex >= TOUR_STEPS.length - 1) {
+    finishTour();
+    return;
+  }
+  showTourStep(tourIndex + 1);
+}
+
+function backTour() {
+  if (tourIndex > 0) showTourStep(tourIndex - 1);
+}
+
+function finishTour() {
+  flagSet(TOUR_SEEN_KEY);
+  document.removeEventListener('keydown', tourKeydown);
+  window.removeEventListener('resize', positionTourSpot);
+  document.removeEventListener('scroll', positionTourSpot, true);
+  tourStarted = false;
+  const root = $('tour-root');
+  root.classList.remove('active');
+  root.setAttribute('aria-hidden', 'true');
+  window.setTimeout(() => root.classList.add('hidden'), 360);
+  tourTarget = null;
+  showConnectWall();
+}
+
+function showConnectWall() {
+  const wall = $('connect-wall');
+  wall.classList.remove('hidden');
+  const status = $('connect-wall-status');
+  status.textContent = '';
+  status.className = 'connect-wall-status';
+  const btn = $('connect-wallet-btn');
+  btn.disabled = false;
+  btn.classList.remove('busy');
+  btn.textContent = 'Connect Wallet';
+  window.setTimeout(() => btn.focus({ preventScroll: true }), 80);
+}
+
+async function connectWalletFromWall() {
+  if (connectingWallet) return;
+  const btn = $('connect-wallet-btn');
+  const status = $('connect-wall-status');
+  const provider = (window.phantom && window.phantom.solana) || window.solana;
+  if (!provider || typeof provider.connect !== 'function') {
+    status.textContent = 'No Solana wallet found. Open this page in Phantom or another wallet-enabled browser, then try again.';
+    status.className = 'connect-wall-status err';
+    return;
+  }
+  connectingWallet = true;
+  btn.disabled = true;
+  btn.classList.add('busy');
+  btn.textContent = 'Connecting...';
+  status.textContent = '';
+  status.className = 'connect-wall-status';
+  try {
+    const response = await provider.connect();
+    const publicKey = response && response.publicKey ? response.publicKey.toString() : (provider.publicKey ? provider.publicKey.toString() : '');
+    flagSet(CONNECTED_KEY);
+    $('connect-wall').classList.add('hidden');
+    toast(publicKey ? 'Wallet connected: ' + truncate(publicKey) : 'Wallet connected', 'ok');
+  } catch (error) {
+    status.textContent = 'Connection cancelled. Select Connect Wallet to try again.';
+    status.className = 'connect-wall-status err';
+  } finally {
+    connectingWallet = false;
+    btn.disabled = false;
+    btn.classList.remove('busy');
+    btn.textContent = 'Connect Wallet';
+  }
+}
+
+function initTour() {
+  $('tour-next').addEventListener('click', nextTour);
+  $('tour-back').addEventListener('click', backTour);
+  $('tour-skip').addEventListener('click', finishTour);
+  $('connect-wallet-btn').addEventListener('click', connectWalletFromWall);
+  if (flagGet(CONNECTED_KEY)) return;
+  if (flagGet(TOUR_SEEN_KEY)) {
+    showConnectWall();
+    return;
+  }
+  startTour();
+}
+
+document.addEventListener('DOMContentLoaded', initTour);
   </script>
 </body>
 </html>

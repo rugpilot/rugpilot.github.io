@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Get Started, Rug Pilot</title>
   <meta name="description" content="Verify your Rug Pilot license and get lifetime access for 0.5 SOL.">
   <meta property="og:title" content="Get Started, Rug Pilot">
@@ -12,6 +12,10 @@
   <meta name="twitter:title" content="Get Started, Rug Pilot">
   <meta name="twitter:description" content="Verify your license key or get lifetime access to Rug Pilot for 0.5 SOL.">
   <meta name="theme-color" content="#06080a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Rug Pilot">
+  <meta name="mobile-web-app-capable" content="yes">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -54,8 +58,8 @@
 
   --radius: 16px;
   --radius-sm: 10px;
-  --mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
-  --sans: "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --shell: 1120px;
   --pad: 24px;
@@ -67,6 +71,9 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 64px;
   overflow-x: clip;
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   scrollbar-color: var(--scroll) var(--bg);
   scrollbar-width: thin;
 }
@@ -85,6 +92,7 @@ body {
   flex-direction: column;
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   color: var(--text);
   font-family: var(--sans);
   font-size: 15px;
@@ -93,7 +101,12 @@ body {
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  overscroll-behavior-y: none;
 }
+
+a, button, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 
 ::selection { background: var(--accent); color: var(--accent-ink); }
 
@@ -708,7 +721,7 @@ main { flex: 1 0 auto; }
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 28px var(--pad);
+  padding: 28px var(--pad) calc(28px + env(safe-area-inset-bottom));
   color: var(--faint);
   font-size: 12px;
 }
@@ -1052,14 +1065,20 @@ body.page-start main {
 @media (max-width: 640px) {
   :root { --pad: 20px; }
 
-  .topbar-inner { height: 58px; padding-top: 11px; }
-  html { scroll-padding-top: 58px; }
+  .topbar {
+    padding-top: env(safe-area-inset-top);
+    background: rgba(6, 8, 10, 0.82);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+  .topbar-inner { height: 52px; padding-top: 0; align-items: center; }
+  html { scroll-padding-top: calc(52px + env(safe-area-inset-top)); }
   .nav-link:not(.btn) { display: none; }
   .page-start .nav-link { display: inline-flex; }
   .nav .btn { margin-left: 0; }
   .brand { font-size: 12.5px; }
 
-  .hero { padding: 58px 0 clamp(16px, 4svh, 48px); }
+  .hero { padding: calc(58px + env(safe-area-inset-top)) 0 clamp(16px, 4svh, 48px); }
   .hero-inner { padding-top: clamp(28px, 5.5svh, 64px); }
   .hero-mark-wrap { width: min(24vw, 12svh); margin-bottom: clamp(12px, 2.5svh, 24px); }
   .lede { margin-top: clamp(14px, 2.4svh, 22px); font-size: clamp(1rem, 4.6vw, 1.125rem); }
@@ -1098,15 +1117,19 @@ body.page-start main {
   .faq-item summary { padding: 18px 0; font-size: 15.5px; }
   .faq-item p { padding-right: 0; }
 
-  .page { padding: 104px var(--pad) 56px; }
-  .page-head { margin-bottom: 28px; padding-bottom: 24px; }
+  .page { padding: calc(76px + env(safe-area-inset-top)) var(--pad) calc(40px + env(safe-area-inset-bottom)); }
+  .page-head { margin-bottom: 20px; padding-bottom: 18px; }
   .page-head h1 { font-size: 2rem; }
-  .steps { margin-bottom: 24px; }
-  .steps li { padding: 16px; }
-  .panel { padding: 24px; }
-  .panel .btn { margin-top: 20px; }
-  .plan-panel .plan-badge { top: 26px; right: 24px; }
+  .page-head p { margin-top: 10px; font-size: 14.5px; }
+  .steps { margin-bottom: 20px; }
+  .steps li { padding: 14px 16px; }
+  .panel { padding: 20px; }
+  .panel .btn { margin-top: 18px; min-height: 50px; }
+  .field input { font-size: 16px; height: 52px; }
+  .field input[type=email] { font-size: 16px; }
+  .plan-panel .plan-badge { top: 22px; right: 20px; }
   .plan-panel .price strong { font-size: 48px; }
+  .btn:active { transform: scale(0.985); }
 
   .footer-inner {
     flex-direction: column;
@@ -1256,6 +1279,7 @@ body.page-start main {
     const PHANTOM_SESSION_KEY = "rugpilot-phantom-session";
     const PHANTOM_SIGN_KEY = "rugpilot-phantom-sign";
     const LICENSE_STORAGE_KEY = "rugpilot-license";
+    const UNLOCK_TOKEN_KEY = "rugpilot-unlock-token";
     const VALID_LICENSE_KEY = "RUGP-8K3M-7X2P-9T4V";
 
     function showStatus(message, tone) {
@@ -1279,13 +1303,24 @@ body.page-start main {
       event.preventDefault();
       const entered = formatLicenseKey(keyInput.value.trim());
       if (entered === VALID_LICENSE_KEY) {
-        try { localStorage.setItem(LICENSE_STORAGE_KEY, entered); } catch (storageErr) {
-          try { sessionStorage.setItem(LICENSE_STORAGE_KEY, entered); } catch (sessionErr) {}
+        const unlockToken = (window.crypto && typeof window.crypto.randomUUID === "function")
+          ? window.crypto.randomUUID()
+          : String(Date.now()) + "-" + Math.random().toString(36).slice(2);
+        try {
+          sessionStorage.setItem(LICENSE_STORAGE_KEY, entered);
+          sessionStorage.setItem(UNLOCK_TOKEN_KEY, unlockToken);
+          try { localStorage.removeItem(LICENSE_STORAGE_KEY); } catch (legacyErr) {}
+        } catch (storageErr) {
+          showStatus("Your browser blocked session storage. Enable site storage and try again.", "error");
+          keyInput.setAttribute("aria-invalid", "true");
+          keyInput.focus();
+          return;
         }
-        try { window.name = "rugpilot-workspace"; } catch (nameErr) {}
         keyInput.removeAttribute("aria-invalid");
         showStatus("License verified. Opening workspace...", "info");
-        window.setTimeout(function () { window.location.href = "workspace.html"; }, 300);
+        window.setTimeout(function () {
+          window.location.href = "workspace.html?unlock=" + encodeURIComponent(unlockToken);
+        }, 300);
         return;
       }
       showStatus(

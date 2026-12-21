@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Rug Pilot">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>Rug Pilot, Solana Token Launchpad</title>
   <meta name="description" content="Rug Pilot is a clean, fast platform for launching and managing Solana tokens.">
   <meta property="og:title" content="Rug Pilot, Solana Token Launchpad">
@@ -54,8 +58,8 @@
 
   --radius: 16px;
   --radius-sm: 10px;
-  --mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
-  --sans: "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --shell: 1120px;
   --pad: 24px;
@@ -68,6 +72,8 @@ html {
   overflow-x: clip;
   scrollbar-color: var(--scroll) var(--bg);
   scrollbar-width: thin;
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
 }
 
 ::-webkit-scrollbar { width: 11px; height: 11px; }
@@ -84,10 +90,14 @@ body {
   flex-direction: column;
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   color: var(--text);
   font-family: var(--sans);
   font-size: 15px;
   line-height: 1.6;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+  touch-action: manipulation;
   overflow-x: clip;
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
@@ -96,6 +106,7 @@ body {
 
 ::selection { background: var(--accent); color: var(--accent-ink); }
 
+a, button, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 a { color: inherit; text-decoration: none; }
 img { display: block; max-width: 100%; }
 svg { display: block; stroke-width: 1.5; }
@@ -168,10 +179,10 @@ main { flex: 1 0 auto; }
 .hero {
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: center;
   min-height: 100vh;
   min-height: 100svh;
-  padding: 0 0 clamp(16px, 4.5svh, 88px);
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
 }
 
 .hero-inner {
@@ -182,12 +193,12 @@ main { flex: 1 0 auto; }
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: clamp(40px, 7svh, 112px) var(--pad) 0;
+  padding: clamp(20px, 4svh, 48px) var(--pad);
 }
 
 .hero-media {
   position: relative;
-  top: clamp(8px, 1.8svh, 20px);
+  top: 0;
   display: flex;
   justify-content: center;
   min-width: 0;
@@ -779,7 +790,7 @@ main { flex: 1 0 auto; }
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 28px var(--pad);
+  padding: 28px var(--pad) calc(28px + env(safe-area-inset-bottom));
   color: var(--faint);
   font-size: 12px;
 }
@@ -983,7 +994,7 @@ body.page-start main {
 @media (max-width: 900px) {
   .hero-inner {
     grid-template-columns: minmax(0, 1fr);
-    padding-top: clamp(40px, 7svh, 88px);
+    padding: clamp(32px, 6svh, 64px) var(--pad);
   }
 
   .hero-media { display: none; }
@@ -1070,8 +1081,9 @@ body.page-start main {
 @media (max-width: 640px) {
   :root { --pad: 20px; }
 
-  .hero { padding: 0 0 clamp(16px, 4svh, 48px); }
-  .hero-inner { padding-top: clamp(28px, 5.5svh, 64px); }
+  .hero { padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  .hero-inner { padding: clamp(20px, 5svh, 40px) var(--pad); }
+  .btn:active { transform: scale(0.985); }
   .lede { margin-top: clamp(14px, 2.4svh, 22px); font-size: clamp(1rem, 4.6vw, 1.125rem); }
   .hero-actions { margin-top: clamp(14px, 3svh, 28px); }
   .cta-row { width: 100%; }
@@ -1196,8 +1208,8 @@ body.page-start main {
         </div>
         <div class="hero-media">
           <div class="demo-phone hero-phone">
-            <video class="demo-video" autoplay muted loop playsinline preload="metadata" poster="mockup/rug-pilot-iphone-poster.jpg?v=3" width="720" height="1280" aria-label="Rug Pilot mobile walkthrough">
-              <source src="mockup/rug-pilot-iphone-demo-web.mp4?v=3" type="video/mp4">
+            <video class="demo-video" autoplay muted loop playsinline preload="metadata" poster="mockup/rug-pilot-iphone-poster.jpg?v=7" width="720" height="1280" aria-label="Rug Pilot mobile walkthrough">
+              <source src="mockup/rug-pilot-iphone-demo-web.mp4?v=7" type="video/mp4">
             </video>
           </div>
         </div>
@@ -1245,8 +1257,8 @@ body.page-start main {
       <div class="demo-layout">
         <div class="demo-media">
           <div class="demo-phone">
-            <video id="demo-video" class="demo-video" autoplay muted loop playsinline preload="metadata" poster="mockup/rug-pilot-iphone-poster.jpg?v=3" width="720" height="1280" aria-label="Rug Pilot mobile walkthrough">
-              <source src="mockup/rug-pilot-iphone-demo-web.mp4?v=3" type="video/mp4">
+            <video id="demo-video" class="demo-video" autoplay muted loop playsinline preload="metadata" poster="mockup/rug-pilot-iphone-poster.jpg?v=7" width="720" height="1280" aria-label="Rug Pilot mobile walkthrough">
+              <source src="mockup/rug-pilot-iphone-demo-web.mp4?v=7" type="video/mp4">
             </video>
           </div>
         </div>
