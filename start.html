@@ -1730,6 +1730,12 @@ body.page-start main {
 
     function startMobileConnect(email) {
       try {
+        const savedSession = storageGetJson(PHANTOM_SESSION_KEY);
+        if (savedSession && savedSession.payer && savedSession.session && savedSession.secretKey && savedSession.sharedSecret) {
+          if (emailInput && !emailInput.value.trim() && savedSession.email) emailInput.value = savedSession.email;
+          startMobilePurchase(1);
+          return;
+        }
         if (!window.crypto || !window.crypto.getRandomValues) throw new Error("This browser does not support Phantom links.");
         const keyPair = nacl.box.keyPair();
         const publicKey = b58encode(keyPair.publicKey);
@@ -1960,6 +1966,17 @@ body.page-start main {
       return [toBytes(signedMain), toBytes(signedArm)];
     }
 
+    async function connectSolProvider(provider) {
+      if (provider && provider.publicKey) return provider.publicKey;
+      try {
+        const trusted = await provider.connect({ onlyIfTrusted: true });
+        if (trusted && trusted.publicKey) return trusted.publicKey;
+        if (provider && provider.publicKey) return provider.publicKey;
+      } catch (trustedErr) {}
+      const connected = await provider.connect();
+      return (connected && connected.publicKey) || (provider && provider.publicKey);
+    }
+
     let purchaseInFlight = false;
 
     async function startPurchase() {
@@ -1987,8 +2004,7 @@ body.page-start main {
       try {
         showLaunchStatus("Waiting for wallet approval...", "info");
 
-        const connected = await provider.connect();
-        const payer = (connected && connected.publicKey) || provider.publicKey;
+        const payer = await connectSolProvider(provider);
         if (!payer) throw new Error("Phantom did not return a wallet address.");
         const payerKey = b58decode(payer.toString());
 
