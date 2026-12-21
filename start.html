@@ -1280,7 +1280,9 @@ body.page-start main {
     const PHANTOM_SIGN_KEY = "rugpilot-phantom-sign";
     const LICENSE_STORAGE_KEY = "rugpilot-license";
     const UNLOCK_TOKEN_KEY = "rugpilot-unlock-token";
+    const DEVNET_TOKEN_KEY = "rugpilot-devnet-token";
     const VALID_LICENSE_KEY = "RUGP-8K3M-7X2P-9T4V";
+    const DEVNET_LICENSE_KEY = "DEVNET";
 
     function showStatus(message, tone) {
       statusText.textContent = message;
@@ -1294,18 +1296,44 @@ body.page-start main {
       launchStatus.hidden = false;
     }
 
+    function rawLicenseInput(value) {
+      return value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    }
+
     function formatLicenseKey(value) {
-      const raw = value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16);
+      const raw = rawLicenseInput(value).slice(0, 16);
       return raw.replace(/(.{4})/g, "$1-").replace(/-$/, "");
+    }
+
+    function newUnlockToken() {
+      return (window.crypto && typeof window.crypto.randomUUID === "function")
+        ? window.crypto.randomUUID()
+        : String(Date.now()) + "-" + Math.random().toString(36).slice(2);
     }
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
+      const rawEntered = rawLicenseInput(keyInput.value.trim());
+      if (rawEntered === DEVNET_LICENSE_KEY) {
+        const unlockToken = newUnlockToken();
+        try {
+          sessionStorage.setItem(DEVNET_TOKEN_KEY, unlockToken);
+        } catch (storageErr) {
+          showStatus("Your browser blocked session storage. Enable site storage and try again.", "error");
+          keyInput.setAttribute("aria-invalid", "true");
+          keyInput.focus();
+          return;
+        }
+        keyInput.removeAttribute("aria-invalid");
+        showStatus("Devnet console unlocked. Opening...", "info");
+        window.setTimeout(function () {
+          window.location.href = "devnet.html?unlock=" + encodeURIComponent(unlockToken);
+        }, 300);
+        return;
+      }
       const entered = formatLicenseKey(keyInput.value.trim());
       if (entered === VALID_LICENSE_KEY) {
-        const unlockToken = (window.crypto && typeof window.crypto.randomUUID === "function")
-          ? window.crypto.randomUUID()
-          : String(Date.now()) + "-" + Math.random().toString(36).slice(2);
+        const unlockToken = newUnlockToken();
         try {
           sessionStorage.setItem(LICENSE_STORAGE_KEY, entered);
           sessionStorage.setItem(UNLOCK_TOKEN_KEY, unlockToken);
@@ -1334,7 +1362,10 @@ body.page-start main {
     });
 
     keyInput.addEventListener("input", () => {
-      const formatted = formatLicenseKey(keyInput.value);
+      const raw = rawLicenseInput(keyInput.value);
+      const formatted = (raw.length > 0 && raw.length <= DEVNET_LICENSE_KEY.length && DEVNET_LICENSE_KEY.startsWith(raw))
+        ? raw
+        : formatLicenseKey(keyInput.value);
       if (formatted !== keyInput.value) keyInput.value = formatted;
       keyInput.removeAttribute("aria-invalid");
       status.hidden = true;
